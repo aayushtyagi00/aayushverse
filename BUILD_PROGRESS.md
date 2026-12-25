@@ -63,4 +63,4 @@
 - [x] TypeScript `tsc --noEmit` & production `next build` (0 warnings, 0 errors).
 - [x] Data & asset integrity verification script (`scripts/verify-data.mjs`).
 - [ ] Live browser QA pass across all 6 districts, controls, and `/portfolio` (canceled before completion; run again when ready).
-- [ ] Security upgrade note: upgrade `next@15.3.3` to latest patched 15.x release (`CVE-2025-66478` warning during install).
+- [x] Security upgrade completed: upgraded `next@15.3.3` → `next@15.5.31` (resolves Vercel `CVE-2025-66478` deployment block).
