@@ -55,30 +55,47 @@ export function PlayerController() {
   const coyoteTimerRef = useRef(0);
   const jumpBufferRef = useRef(0);
   const landAnimTimerRef = useRef(0);
+  const teleportGraceRef = useRef(0);
   const stepTimerRef = useRef(0);
   const storeSyncTimerRef = useRef(0);
   const currentCamPos = useRef(new THREE.Vector3(0, 6, 56));
   const currentLookAt = useRef(new THREE.Vector3(0, 2, 42));
   const currentCamDist = useRef(7.2);
 
-  // Teleport cleanly to district spawn on district change
+  // Teleport cleanly to district spawn & snap camera so it never starts inside a return portal
   useEffect(() => {
     const meta = DISTRICTS[district];
-    yawRef.current = meta.spawnYaw;
-    charYawRef.current = meta.spawnYaw;
-    pitchRef.current = 0.14;
+    const [sx, sy, sz] = meta.spawnPosition;
+    const yaw = meta.spawnYaw;
+    yawRef.current = yaw;
+    charYawRef.current = yaw;
+    pitchRef.current = 0.22;
     coyoteTimerRef.current = 0;
     jumpBufferRef.current = 0;
     landAnimTimerRef.current = 0;
+    teleportGraceRef.current = 0.6;
+
+    const targetDist = 6.8;
+    currentCamDist.current = targetDist;
+    const headY = sy + 1.52;
+    const dirX = -Math.sin(yaw) * Math.cos(pitchRef.current);
+    const dirY = Math.max(0.18, Math.sin(pitchRef.current));
+    const dirZ = -Math.cos(yaw) * Math.cos(pitchRef.current);
+    const len = Math.hypot(dirX, dirY, dirZ);
+    currentCamPos.current.set(
+      sx + (dirX / len) * targetDist,
+      Math.max(1.2, headY + (dirY / len) * targetDist),
+      sz + (dirZ / len) * targetDist
+    );
+    currentLookAt.current.set(sx, headY + 0.5, sz);
+    camera.position.copy(currentCamPos.current);
+    camera.lookAt(currentLookAt.current);
 
     if (rbRef.current) {
-      rbRef.current.setTranslation(
-        { x: meta.spawnPosition[0], y: meta.spawnPosition[1], z: meta.spawnPosition[2] },
-        true
-      );
+      rbRef.current.setTranslation({ x: sx, y: sy, z: sz }, true);
       rbRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
     }
-  }, [district]);
+  }, [district, camera]);
 
   // Keyboard & mouse controls
   useEffect(() => {
@@ -221,8 +238,10 @@ export function PlayerController() {
     if (jumpBufferRef.current > 0) jumpBufferRef.current = Math.max(0, jumpBufferRef.current - dt);
     if (landAnimTimerRef.current > 0) landAnimTimerRef.current = Math.max(0, landAnimTimerRef.current - dt);
 
-    // Safety respawn if player somehow leaves playable bounds
-    if (pos.y < -12) {
+    if (teleportGraceRef.current > 0) teleportGraceRef.current = Math.max(0, teleportGraceRef.current - dt);
+
+    // Safety respawn if player somehow leaves playable bounds (skipped during teleport grace)
+    if (pos.y < -12 && teleportGraceRef.current <= 0 && !isTransitioning) {
       const meta = DISTRICTS[district];
       rb.setTranslation(
         { x: meta.spawnPosition[0], y: meta.spawnPosition[1] + 0.5, z: meta.spawnPosition[2] },
@@ -270,8 +289,20 @@ export function PlayerController() {
         : AIR_CONTROL;
       const blend = 1 - Math.exp(-rate * dt);
 
-      const vx = vel.x + (targetVx - vel.x) * blend;
-      const vz = vel.z + (targetVz - vel.z) * blend;
+      let vx = vel.x + (targetVx - vel.x) * blend;
+      let vz = vel.z + (targetVz - vel.z) * blend;
+
+      // Explicit slope-hold anchor: stops micro-creep down ramps/stairs when idle with zero input
+      const isSlopeIdle =
+        !hasInput &&
+        groundedRef.current &&
+        Math.hypot(vel.x, vel.z) < 0.25 &&
+        jumpBufferRef.current <= 0;
+      if (isSlopeIdle) {
+        vx = 0;
+        vz = 0;
+        nextVy = 0;
+      }
 
       // Jump execution with Coyote Time + Jump Buffer
       if (jumpBufferRef.current > 0 && coyoteTimerRef.current > 0) {
@@ -345,7 +376,7 @@ export function PlayerController() {
       );
       camera.lookAt(currentLookAt.current);
     } else {
-      const targetDist = 8.4;
+      const targetDist = 6.8;
       const dirX = -Math.sin(yawRef.current) * Math.cos(pitchRef.current);
       const dirY = Math.max(0.14, Math.sin(pitchRef.current));
       const dirZ = -Math.cos(yawRef.current) * Math.cos(pitchRef.current);

@@ -42,14 +42,15 @@ class WebGLErrorBoundary extends Component<
  * Steel Blue (#263C50), and Architectural Glass gleam identically to Blender!
  * Zero external HDR network requests.
  */
-function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
+function ProceduralWorldIBL({ intensity }: { intensity: number }) {
+  const isBright = intensity >= 0.85;
   return (
-    <Environment resolution={256} frames={1} environmentIntensity={isDaylight ? 0.92 : 0.65}>
+    <Environment resolution={256} frames={1} environmentIntensity={intensity}>
       {/* Upper sky dome bounce */}
       <Lightformer
         form="ring"
-        intensity={isDaylight ? 2.1 : 1.1}
-        color={isDaylight ? '#a9d0f2' : '#4f7ea8'}
+        intensity={isBright ? 2.1 : 1.45}
+        color={isBright ? '#a9d0f2' : '#73a3cf'}
         position={[0, 14, 0]}
         rotation={[Math.PI / 2, 0, 0]}
         scale={28}
@@ -57,7 +58,7 @@ function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
       {/* Golden key sun disc */}
       <Lightformer
         form="circle"
-        intensity={isDaylight ? 4.2 : 2.5}
+        intensity={isBright ? 4.2 : 3.1}
         color="#ffe8c2"
         position={[18, 9, 12]}
         scale={9}
@@ -65,8 +66,8 @@ function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
       {/* Soft warm horizon strip */}
       <Lightformer
         form="rect"
-        intensity={isDaylight ? 1.5 : 0.9}
-        color={isDaylight ? '#f2dfbe' : '#4e3f52'}
+        intensity={isBright ? 1.5 : 1.15}
+        color={isBright ? '#f2dfbe' : '#967c6a'}
         position={[-16, 4, -14]}
         rotation={[0, Math.PI / 4, 0]}
         scale={[26, 6, 1]}
@@ -74,7 +75,7 @@ function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
       {/* Cool Steel-Blue ground bounce */}
       <Lightformer
         form="rect"
-        intensity={0.7}
+        intensity={0.75}
         color="#263C50"
         position={[0, -6, 0]}
         rotation={[-Math.PI / 2, 0, 0]}
@@ -86,8 +87,9 @@ function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
 
 function StudioCameraRig() {
   useFrame(({ camera }) => {
-    camera.position.lerp(new THREE.Vector3(0, 1.85, 5.2), 0.12);
-    camera.lookAt(0, 1.0, 0);
+    // Framed slightly wider/lower so full rigged avatar from head to boots clears bottom cards
+    camera.position.lerp(new THREE.Vector3(0, 1.85, 6.25), 0.12);
+    camera.lookAt(0, 0.72, 0);
   });
   return null;
 }
@@ -124,7 +126,7 @@ function CharacterSelectStudio() {
 
   return (
     <group position={[0, 0, 0]}>
-      <ProceduralWorldIBL isDaylight={false} />
+      <ProceduralWorldIBL intensity={0.72} />
       <SkyDome topColor="#101B2A" horizonColor="#263C50" />
       <ambientLight intensity={0.65} />
       <directionalLight position={[5, 8, 6]} intensity={2.4} color="#fff2dc" castShadow />
@@ -160,12 +162,19 @@ function ActiveDistrictWorld() {
   const isHubDaylight = district === 'central-hub';
   const shadowSize = graphics === 'high' ? 2048 : graphics === 'medium' ? 1024 : 512;
 
+  const iblIntensity =
+    district === 'central-hub'
+      ? 0.94
+      : district === 'ai-research'
+      ? 0.72
+      : 0.84;
+
   return (
     <>
       <color attach="background" args={[meta.skyTop]} />
       <fog attach="fog" args={[meta.fogColor, meta.fogNear, meta.fogFar]} />
       <SkyDome topColor={meta.skyTop} horizonColor={meta.skyHorizon} />
-      <ProceduralWorldIBL isDaylight={isHubDaylight} />
+      <ProceduralWorldIBL intensity={iblIntensity} />
 
       <hemisphereLight
         args={[

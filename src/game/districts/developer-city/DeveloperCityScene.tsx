@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import { RigidBody, CuboidCollider } from '@react-three/rapier';
+import React, { Suspense, useMemo } from 'react';
+import { RigidBody, CuboidCollider, CylinderCollider } from '@react-three/rapier';
 import { SKILL_LABS } from '@/data/skills';
 import { useGameStore } from '@/stores/gameStore';
+import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
 import { PortalGate } from '@/game/world/PortalGate';
 import { WaterPlane } from '@/game/world/WaterPlane';
 import {
@@ -13,19 +14,23 @@ import {
   InteractiveTerminal,
   LampBollard,
 } from '@/game/world/EnvironmentPrimitives';
-import { createArchitecturalTileTexture, createSignTexture } from '@/game/world/textures';
+import { createSignTexture } from '@/game/world/textures';
 import type { SkillLab } from '@/types/game';
 
-function LabBuilding({ lab }: { lab: SkillLab }) {
+const DEV_CITY_GLB = '/assets/environments/developer-city/dev_city_campus.glb';
+preloadGlb(DEV_CITY_GLB);
+
+function LabAnchor({ lab }: { lab: SkillLab }) {
   const setActivePanel = useGameStore((s) => s.setActivePanel);
   const recordLabInspect = useGameStore((s) => s.recordLabInspect);
   const signTex = useMemo(
-    () => createSignTexture(lab.buildingName, lab.code, lab.accentColor),
+    () => createSignTexture(lab.buildingName, lab.code, lab.accentColor, '#101B2A'),
     [lab.buildingName, lab.code, lab.accentColor]
   );
 
-  const facingInward = lab.position[0] < 0 ? Math.PI / 2 : -Math.PI / 2;
-  const termOffset = lab.position[0] < 0 ? 5.6 : -5.6;
+  const isLeft = lab.position[0] < 0;
+  const facingInward = isLeft ? Math.PI / 2 : -Math.PI / 2;
+  const termOffset = isLeft ? 6.2 : -6.2;
 
   const openLab = () => {
     recordLabInspect(lab.id);
@@ -34,74 +39,26 @@ function LabBuilding({ lab }: { lab: SkillLab }) {
 
   return (
     <group position={lab.position}>
-      {/* Solid building collider */}
+      {/* Solid Rapier collider matching Blender curved glass lab footprint */}
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[4.4, 4.2, 4.2]} position={[0, 4.2, 0]} />
+        <CuboidCollider args={[4.6, 7.8, 4.4]} position={[0, 7.8, 0]} />
       </RigidBody>
 
-      {/* Architectural concrete foundation */}
-      <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
-        <boxGeometry args={[9.4, 0.5, 9.0]} />
-        <meshStandardMaterial color="#1b2434" roughness={0.5} metalness={0.42} />
-      </mesh>
-
-      {/* Core glass lab atrium */}
-      <mesh position={[0, 3.8, 0]} castShadow receiveShadow>
-        <boxGeometry args={[8.2, 6.8, 7.6]} />
-        <meshStandardMaterial color="#141e2e" roughness={0.28} metalness={0.68} />
-      </mesh>
-      {/* Front glass curtain wall */}
-      <mesh position={[lab.position[0] < 0 ? 4.14 : -4.14, 3.6, 0]}>
-        <boxGeometry args={[0.14, 5.4, 6.2]} />
-        <meshStandardMaterial
-          color={lab.accentColor}
-          emissive={lab.accentColor}
-          emissiveIntensity={0.25}
-          transparent
-          opacity={0.48}
-          roughness={0.08}
-          metalness={0.75}
-        />
-      </mesh>
-
-      {/* Accent structural mullions & roof overhang */}
-      <mesh position={[0, 7.4, 0]} castShadow>
-        <boxGeometry args={[9.6, 0.55, 9.2]} />
-        <meshStandardMaterial color="#233046" roughness={0.35} metalness={0.65} />
-      </mesh>
-      <mesh position={[0, 7.72, 0]}>
-        <boxGeometry args={[9.0, 0.12, 8.6]} />
-        <meshStandardMaterial
-          color={lab.accentColor}
-          emissive={lab.accentColor}
-          emissiveIntensity={1.25}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Rooftop holographic dish / tower detail */}
-      <mesh position={[0, 8.8, 0]}>
-        <cylinderGeometry args={[0.55, 0.85, 2.0, 8]} />
-        <meshStandardMaterial color="#1a2538" roughness={0.4} metalness={0.7} />
-      </mesh>
-      <mesh position={[0, 10.1, 0]}>
-        <torusGeometry args={[1.15, 0.06, 10, 32]} />
-        <meshStandardMaterial
-          color={lab.accentColor}
-          emissive={lab.accentColor}
-          emissiveIntensity={1.6}
-          toneMapped={false}
-        />
-      </mesh>
-
-      {/* Front sign facing central promenade */}
+      {/* Architectural sign mounted clear of inward glass curtain wall */}
       <mesh
-        position={[lab.position[0] < 0 ? 4.26 : -4.26, 6.1, 0]}
+        position={[isLeft ? 5.05 : -5.05, 6.2, 0]}
         rotation={[0, facingInward, 0]}
       >
-        <planeGeometry args={[5.4, 1.85]} />
+        <planeGeometry args={[5.4, 1.82]} />
         <meshBasicMaterial map={signTex} />
       </mesh>
+      <pointLight
+        position={[isLeft ? 5.8 : -5.8, 5.2, 0]}
+        color={lab.accentColor}
+        intensity={6}
+        distance={14}
+        decay={2}
+      />
 
       {/* Interactive Lab Terminal */}
       <InteractiveTerminal
@@ -118,19 +75,14 @@ function LabBuilding({ lab }: { lab: SkillLab }) {
 }
 
 export function DeveloperCityScene({ lowQuality }: { lowQuality: boolean }) {
-  const floorTex = useMemo(
-    () => createArchitecturalTileTexture('#1b2536', '#22d3ee', 0.2, 14),
-    []
-  );
-
   const trees = useMemo<[number, number, number, number?][]>(
     () => [
-      [-23, 0, -18, 1.1],
-      [23, 0, -18, 1.1],
-      [-23, 0, 18, 1.0],
-      [23, 0, 18, 1.0],
-      [-8, 0, -21, 0.9],
-      [8, 0, -21, 0.9],
+      [-23, 0, -18, 1.15],
+      [23, 0, -18, 1.15],
+      [-23, 0, 18, 1.05],
+      [23, 0, 18, 1.05],
+      [-9, 0, -22, 0.95],
+      [9, 0, -22, 0.95],
     ],
     []
   );
@@ -138,58 +90,44 @@ export function DeveloperCityScene({ lowQuality }: { lowQuality: boolean }) {
   return (
     <group>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[28, 1.0, 28]} position={[0, -1.0, 0]} />
+        {/* Main walkable campus deck matching dev_city_campus.glb */}
+        <CuboidCollider args={[29, 1.0, 29]} position={[0, -1.0, 0]} />
+        {/* Central fountain spire collider so avatar walks around water feature */}
+        <CylinderCollider args={[1.0, 2.7]} position={[0, 1.0, 1]} />
+        {/* Safety perimeter walls */}
+        <CuboidCollider args={[0.8, 8, 29]} position={[-28.5, 4, 0]} />
+        <CuboidCollider args={[0.8, 8, 29]} position={[28.5, 4, 0]} />
+        <CuboidCollider args={[29, 8, 0.8]} position={[0, 4, -28.5]} />
       </RigidBody>
 
-      {/* Main urban campus slab */}
-      <mesh position={[0, -0.75, 0]} receiveShadow>
-        <boxGeometry args={[56, 1.5, 56]} />
-        <meshStandardMaterial map={floorTex} roughness={0.55} metalness={0.3} />
-      </mesh>
-      <mesh position={[0, -4.2, 0]}>
-        <boxGeometry args={[52, 5.5, 52]} />
-        <meshStandardMaterial color="#111927" roughness={0.9} />
-      </mesh>
+      {/* Blender 1K-PBR Developer City Campus (10 draw calls, curved glass labs, skywalks, skyline) */}
+      <Suspense fallback={null}>
+        <GlbModel url={DEV_CITY_GLB} lowQuality={lowQuality} />
+      </Suspense>
 
-      {/* Central Skywalk Spine & Reflection Pool */}
-      <mesh position={[0, 0.03, 0]} receiveShadow>
-        <boxGeometry args={[6.8, 0.06, 46]} />
-        <meshStandardMaterial color="#111b2c" roughness={0.35} metalness={0.55} />
-      </mesh>
-      <mesh position={[0, 0.14, 1]} receiveShadow>
-        <cylinderGeometry args={[3.2, 3.6, 0.28, 16]} />
-        <meshStandardMaterial color="#1f2d42" roughness={0.35} metalness={0.62} />
-      </mesh>
-      <mesh position={[0, 0.3, 1]}>
-        <cylinderGeometry args={[2.5, 2.5, 0.06, 24]} />
-        <meshStandardMaterial
-          color="#22d3ee"
-          emissive="#22d3ee"
-          emissiveIntensity={0.8}
-        />
-      </mesh>
-
-      {/* Central floating code spire sculpture */}
+      {/* Animated holographic code spire above central canal fountain */}
       <mesh position={[0, 4.4, 1]}>
         <octahedronGeometry args={[1.45, 0]} />
         <meshStandardMaterial
-          color="#22d3ee"
-          emissive="#22d3ee"
-          emissiveIntensity={0.95}
+          color="#48D6CE"
+          emissive="#48D6CE"
+          emissiveIntensity={1.1}
           wireframe
+          toneMapped={false}
         />
       </mesh>
+      <pointLight position={[0, 4.2, 1]} color="#48D6CE" intensity={8} distance={18} decay={2} />
 
       {/* Four specialized labs from central data file */}
       {SKILL_LABS.map((lab) => (
-        <LabBuilding key={lab.id} lab={lab} />
+        <LabAnchor key={lab.id} lab={lab} />
       ))}
 
-      {/* Streetlight bollards along central spine */}
+      {/* Streetlight bollards flanking central canal (outside water bounds ±3.6) */}
       {[-12, -4, 4, 12, 18].map((z) => (
         <React.Fragment key={z}>
-          <LampBollard position={[-3.8, 0, z]} color="#22d3ee" />
-          <LampBollard position={[3.8, 0, z]} color="#60a5fa" />
+          <LampBollard position={[-4.4, 0, z]} color="#48D6CE" />
+          <LampBollard position={[4.4, 0, z]} color="#F0B96A" />
         </React.Fragment>
       ))}
 
@@ -199,19 +137,19 @@ export function DeveloperCityScene({ lowQuality }: { lowQuality: boolean }) {
         targetDistrict="central-hub"
         title="Central Hub"
         subtitle="Return · WORLD 01"
-        position={[0, 0, 24.5]}
+        position={[0, 0, 25.0]}
         rotationY={Math.PI}
-        accentColor="#38bdf8"
+        accentColor="#48D6CE"
       />
 
-      <InstancedTrees positions={trees} foliageColor="#1e494a" />
-      <AmbientParticles count={lowQuality ? 55 : 150} spread={36} height={16} color="#22d3ee" />
+      <InstancedTrees positions={trees} foliageColor="#264b3b" />
+      <AmbientParticles count={lowQuality ? 55 : 150} spread={36} height={16} color="#48D6CE" />
       <DistrictCollectibles district="developer-city" />
       <WaterPlane
         y={-2.4}
-        deepColor="#091829"
-        shallowColor="#143e59"
-        shimmerColor="#22d3ee"
+        deepColor="#101B2A"
+        shallowColor="#263C50"
+        shimmerColor="#48D6CE"
         lowQuality={lowQuality}
       />
     </group>

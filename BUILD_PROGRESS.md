@@ -63,4 +63,25 @@
 - [x] TypeScript `tsc --noEmit` & production `next build` (0 warnings, 0 errors).
 - [x] Data & asset integrity verification script (`scripts/verify-data.mjs`).
 - [ ] Live browser QA pass across all 6 districts, controls, and `/portfolio` (canceled before completion; run again when ready).
-- [x] Security upgrade completed: upgraded `next@15.3.3` → `next@15.5.31` (resolves Vercel `CVE-2025-66478` deployment block).
+- [x] Security upgrade completed: upgraded `next@15.3.3` → `next@15.5.31` (resolves Vercel `CVE-2025-66478` deployment block). Live on https://aayushverse-beta.vercel.app.
+
+## Phase 3 Vertical Slice: Real Environment Asset Pipeline & Audits
+- [x] Built `scripts/audit-glb.mjs` binary glTF 2.0 auditor; documented exact metrics in `CENTRAL_HUB_ASSET_AUDIT.md` (caught 870 unbatched draw calls in legacy `hub_v3_world.glb`, confirmed `humanoid_rigged.glb` rig & 5 animation clips suitable).
+- [x] Generated `1024×1024` seamless PBR PNGs + cambered botanical leaf-sprig cards and built **3 separate material-batched Blender GLBs** (`hub_aero_pavilion.glb` **9 draw calls**, `hub_stargate_portal.glb` **7 draw calls**, `hub_landscape_slice.glb` **10 draw calls** — **26 draw calls total / 36,712 tris**).
+- [x] Integrated all 3 modular GLBs into `CentralHubScene.tsx` with legacy `hidePrefixes`, updated `AssetLoader.tsx`, fixed idle ramp drift via slope-hold anchor in `PlayerController.tsx`, scaled Stargate cradle colliders, and widened `StudioCameraRig`.
+- [x] Created `BLENDER_ASSET_PIPELINE.md`, `CENTRAL_HUB_VISUAL_BENCHMARK.md`, `PHYSICS_AUDIT.md`, and `ASSET_LICENSES.md`.
+- [x] Verified live on `http://localhost:3000`: all 4 GLBs HTTP `200 OK`, `0` console errors, `W` walk + clean stop (zero drift), `Shift+W` sprint, `Space` jump & clean landing, `[V]` camera toggle, `1280×800` Character Selection framing.
+
+## Phase 4 Rollout: All 6 Districts Material-Batched Blender GLBs
+- [x] Batch-merged `hub_v3_world.glb` (dropped legacy replaced prefixes): **870 draw calls / 5.30 MB → 26 draw calls / 3.95 MB**.
+- [x] Built, archived (`blender/source/districts_02_06.blend`), exported, and wired all 5 remaining district Blender GLBs using the locked 5-color palette (`#101B2A`, `#263C50`, `#DDE5E8`, `#48D6CE`, `#F0B96A`) and 1K PBR textures:
+  - `dev_city_campus.glb` (`WORLD 02`, 10 draw calls, 1.47 MB, 4,368 tris)
+  - `project_hq_campus.glb` (`WORLD 03`, 7 draw calls, 1.30 MB, 1,100 tris)
+  - `ai_island_observatory.glb` (`WORLD 04`, 5 draw calls, 1.24 MB, 5,796 tris)
+  - `museum_hall.glb` (`WORLD 05`, 6 draw calls, 1.94 MB, 960 tris)
+  - `comm_tower_deck.glb` (`WORLD 06`, 7 draw calls, 2.03 MB, 3,788 tris)
+- [x] Upgraded `AssetLoader.tsx` for `D_Glass`, `D_GlassClr`, `D_Water`, `D_TealGlow`, `D_GoldLight` PBR parity and enabled tuned `ProceduralWorldIBL` across all 6 districts in `AayushverseCanvas.tsx`.
+- [x] Aligned `src/data/districts.ts` sky/fog/accent colors to the locked 5-color palette.
+- [x] Removed obsolete unused `public/assets/buildings/portal_gate_base.glb`; updated `scripts/audit-glb.mjs`, `ASSET_DOCUMENTATION.md`, and `ASSET_LICENSES.md`.
+- [x] Full build + live browser QA pass across `WORLD 01`–`WORLD 06` (`40/40` HTTP `200 OK`, all 10 GLBs + 4 certificate JPGs verified, zero console errors). Fixed spawn-camera portal occlusion, added `teleportGraceRef` to prevent spurious fast-travel respawn toasts, cleared collectible overlaps, softened `D_TitaniumArch` shimmer, brightened `D_Navy`/`D_Steel`/`D_Glass`/`D_GlassClr`, and moved the arrival toast cleanly below the top bar (`top-[92px]`).
+- [ ] Optional polish: swap stylized `humanoid_rigged.glb` mesh for higher-poly sculpted humanoid; inspect live `window.__AAYUSHVERSE_PERF` on RTX 5050 hardware.

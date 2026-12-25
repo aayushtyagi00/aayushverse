@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { Suspense, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import { RigidBody, CylinderCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '@/stores/gameStore';
+import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
 import { PortalGate } from '@/game/world/PortalGate';
 import { WaterPlane } from '@/game/world/WaterPlane';
 import {
@@ -14,7 +15,9 @@ import {
   InteractiveTerminal,
   LampBollard,
 } from '@/game/world/EnvironmentPrimitives';
-import { createArchitecturalTileTexture } from '@/game/world/textures';
+
+const AI_ISLAND_GLB = '/assets/environments/ai-research/ai_island_observatory.glb';
+preloadGlb(AI_ISLAND_GLB);
 
 function NeuralSculpture() {
   const groupRef = useRef<THREE.Group>(null);
@@ -31,7 +34,7 @@ function NeuralSculpture() {
       const count = counts[li];
       for (let i = 0; i < count; i++) {
         const y = 3.2 + (i - (count - 1) / 2) * 1.15;
-        const z = ((i % 2 === 0 ? 1 : -1) * (li === 1 || li === 2 ? 0.65 : 0.25));
+        const z = (i % 2 === 0 ? 1 : -1) * (li === 1 || li === 2 ? 0.65 : 0.25);
         pts.push({ pos: [x, y, z], layer: li });
       }
     });
@@ -60,16 +63,16 @@ function NeuralSculpture() {
   });
 
   return (
-    <group ref={groupRef} position={[0, 0.2, -2]}>
+    <group ref={groupRef} position={[0, 0.3, -2]}>
       {edges.map((edge, i) => (
-        <Line key={i} points={edge} color="#7c3aed" lineWidth={1.2} transparent opacity={0.55} />
+        <Line key={i} points={edge} color="#48D6CE" lineWidth={1.2} transparent opacity={0.58} />
       ))}
       {nodes.map((n, i) => (
         <mesh key={i} position={n.pos}>
           <sphereGeometry args={[0.26, 14, 14]} />
           <meshStandardMaterial
-            color={n.layer === 0 ? '#22d3ee' : n.layer === 3 ? '#d5f76a' : '#a78bfa'}
-            emissive={n.layer === 0 ? '#22d3ee' : n.layer === 3 ? '#d5f76a' : '#a78bfa'}
+            color={n.layer === 0 ? '#48D6CE' : n.layer === 3 ? '#F0B96A' : '#DDE5E8'}
+            emissive={n.layer === 0 ? '#48D6CE' : n.layer === 3 ? '#F0B96A' : '#7dd3fc'}
             emissiveIntensity={1.65}
             toneMapped={false}
           />
@@ -78,9 +81,9 @@ function NeuralSculpture() {
       {/* Traveling activation wave plane */}
       <mesh ref={pulseRef} position={[-2, 3.2, 0]} rotation={[0, Math.PI / 2, 0]}>
         <ringGeometry args={[1.4, 1.65, 24]} />
-        <meshBasicMaterial color="#22d3ee" transparent opacity={0.35} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#48D6CE" transparent opacity={0.35} side={THREE.DoubleSide} />
       </mesh>
-      <pointLight position={[0, 3.2, 0]} color="#a78bfa" intensity={10} distance={18} decay={2} />
+      <pointLight position={[0, 3.2, 0]} color="#48D6CE" intensity={10} distance={20} decay={2} />
     </group>
   );
 }
@@ -91,12 +94,12 @@ function AgentRingSculpture({ position }: { position: [number, number, number] }
     if (ref.current) ref.current.rotation.y = clock.getElapsedTime() * 0.55;
   });
 
-  const colors = ['#38bdf8', '#a78bfa', '#f59e0b', '#d5f76a'];
+  const colors = ['#48D6CE', '#DDE5E8', '#F0B96A', '#38bdf8'];
   return (
     <group position={position}>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 2.2, 0]}>
         <torusGeometry args={[2.0, 0.05, 10, 48]} />
-        <meshStandardMaterial color="#a78bfa" emissive="#a78bfa" emissiveIntensity={1.2} />
+        <meshStandardMaterial color="#48D6CE" emissive="#48D6CE" emissiveIntensity={1.2} />
       </mesh>
       <group ref={ref} position={[0, 2.2, 0]}>
         {colors.map((col, i) => {
@@ -122,11 +125,6 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
   const setActivePanel = useGameStore((s) => s.setActivePanel);
   const recordAiDemoInspect = useGameStore((s) => s.recordAiDemoInspect);
 
-  const floorTex = useMemo(
-    () => createArchitecturalTileTexture('#131126', '#a78bfa', 0.24, 12),
-    []
-  );
-
   const openDemo = (demo: 'neural' | 'knowledge-graph' | 'attention' | 'agents') => {
     recordAiDemoInspect(demo);
     setActivePanel({ type: 'ai-demo', demo });
@@ -135,33 +133,16 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
   return (
     <group>
       <RigidBody type="fixed" colliders={false}>
-        <CylinderCollider args={[1.0, 29]} position={[0, -1.0, 0]} />
+        {/* Main walkable circular island matching ai_island_observatory.glb */}
+        <CylinderCollider args={[1.0, 30]} position={[0, -1.0, 0]} />
       </RigidBody>
 
-      {/* Main Circular Obsidian Research Island */}
-      <mesh position={[0, -0.75, 0]} receiveShadow>
-        <cylinderGeometry args={[29, 27, 1.5, 48]} />
-        <meshStandardMaterial map={floorTex} roughness={0.48} metalness={0.42} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <torusGeometry args={[14.5, 0.08, 8, 64]} />
-        <meshStandardMaterial
-          color="#a78bfa"
-          emissive="#a78bfa"
-          emissiveIntensity={1.25}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh position={[0, -4.5, 0]}>
-        <cylinderGeometry args={[26, 11, 6.2, 18]} />
-        <meshStandardMaterial color="#0f0c20" roughness={0.88} />
-      </mesh>
+      {/* Blender 1K-PBR AI Observatory Island (5 draw calls, swept ribs, halo canopy, cliff spires) */}
+      <Suspense fallback={null}>
+        <GlbModel url={AI_ISLAND_GLB} lowQuality={lowQuality} />
+      </Suspense>
 
       {/* Centerpiece Animated Neural Network Visualization */}
-      <mesh position={[0, 0.25, -2]} receiveShadow>
-        <cylinderGeometry args={[6.8, 7.2, 0.5, 24]} />
-        <meshStandardMaterial color="#1a1638" roughness={0.4} metalness={0.55} />
-      </mesh>
       <NeuralSculpture />
 
       {/* Four Interactive Client-Side Visualization Terminals */}
@@ -171,7 +152,7 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
         subtitle="Forward-Pass Visualizer"
         position={[0, 0, 6.2]}
         rotationY={Math.PI}
-        accentColor="#a78bfa"
+        accentColor="#48D6CE"
         actionType="demo"
         onInteract={() => openDemo('neural')}
       />
@@ -181,7 +162,7 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
         subtitle="Tools & Projects Map"
         position={[-12, 0, 0]}
         rotationY={Math.PI / 2}
-        accentColor="#22d3ee"
+        accentColor="#DDE5E8"
         actionType="demo"
         onInteract={() => openDemo('knowledge-graph')}
       />
@@ -191,7 +172,7 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
         subtitle="Token Attention Demo"
         position={[12, 0, 0]}
         rotationY={-Math.PI / 2}
-        accentColor="#d5f76a"
+        accentColor="#F0B96A"
         actionType="demo"
         onInteract={() => openDemo('attention')}
       />
@@ -201,22 +182,22 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
         subtitle="Multi-Agent Debate Sim"
         position={[0, 0, -14.5]}
         rotationY={0}
-        accentColor="#f59e0b"
+        accentColor="#48D6CE"
         actionType="demo"
         onInteract={() => openDemo('agents')}
       />
 
-      {/* Sculpted flanking research structures */}
-      <AgentRingSculpture position={[-15, 0, -8]} />
-      <AgentRingSculpture position={[15, 0, -8]} />
+      {/* Sculpted flanking research rings */}
+      <AgentRingSculpture position={[-14.5, 0, -7.5]} />
+      <AgentRingSculpture position={[14.5, 0, -7.5]} />
 
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const ang = (i / 6) * Math.PI * 2;
         return (
           <LampBollard
             key={i}
-            position={[Math.cos(ang) * 18, 0, Math.sin(ang) * 18]}
-            color={i % 2 === 0 ? '#a78bfa' : '#22d3ee'}
+            position={[Math.cos(ang) * 19.5, 0, Math.sin(ang) * 19.5]}
+            color={i % 2 === 0 ? '#48D6CE' : '#F0B96A'}
           />
         );
       })}
@@ -229,16 +210,16 @@ export function AiResearchScene({ lowQuality }: { lowQuality: boolean }) {
         subtitle="Return · WORLD 01"
         position={[0, 0, 24.5]}
         rotationY={Math.PI}
-        accentColor="#38bdf8"
+        accentColor="#48D6CE"
       />
 
-      <AmbientParticles count={lowQuality ? 65 : 190} spread={36} height={18} color="#a78bfa" />
+      <AmbientParticles count={lowQuality ? 65 : 190} spread={36} height={18} color="#48D6CE" />
       <DistrictCollectibles district="ai-research" />
       <WaterPlane
         y={-2.4}
-        deepColor="#0c0a1f"
-        shallowColor="#261c54"
-        shimmerColor="#a78bfa"
+        deepColor="#101B2A"
+        shallowColor="#263C50"
+        shimmerColor="#48D6CE"
         lowQuality={lowQuality}
       />
     </group>

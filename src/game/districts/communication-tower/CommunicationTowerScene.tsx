@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useMemo, useRef } from 'react';
+import React, { Suspense, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RigidBody, CylinderCollider } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '@/stores/gameStore';
+import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
 import { PortalGate } from '@/game/world/PortalGate';
 import { WaterPlane } from '@/game/world/WaterPlane';
 import {
@@ -13,7 +14,9 @@ import {
   InteractiveTerminal,
   LampBollard,
 } from '@/game/world/EnvironmentPrimitives';
-import { createArchitecturalTileTexture } from '@/game/world/textures';
+
+const COMM_TOWER_GLB = '/assets/environments/communication-tower/comm_tower_deck.glb';
+preloadGlb(COMM_TOWER_GLB);
 
 function OrbitalBeaconSculpture() {
   const outerRef = useRef<THREE.Mesh>(null);
@@ -41,22 +44,22 @@ function OrbitalBeaconSculpture() {
       <mesh ref={coreRef}>
         <icosahedronGeometry args={[1.65, 0]} />
         <meshStandardMaterial
-          color="#d4b072"
-          roughness={0.22}
-          metalness={0.88}
-          emissive="#f59e0b"
-          emissiveIntensity={0.45}
+          color="#F0B96A"
+          roughness={0.2}
+          metalness={0.9}
+          emissive="#F0B96A"
+          emissiveIntensity={0.55}
         />
       </mesh>
       <mesh ref={innerRef}>
         <icosahedronGeometry args={[2.3, 0]} />
-        <meshStandardMaterial color="#f59e0b" wireframe emissive="#f59e0b" emissiveIntensity={0.9} />
+        <meshStandardMaterial color="#48D6CE" wireframe emissive="#48D6CE" emissiveIntensity={0.95} />
       </mesh>
       <mesh ref={outerRef}>
         <torusGeometry args={[3.4, 0.08, 12, 64]} />
         <meshStandardMaterial
-          color="#ffd29d"
-          emissive="#f59e0b"
+          color="#F0B96A"
+          emissive="#F0B96A"
           emissiveIntensity={1.6}
           toneMapped={false}
         />
@@ -65,57 +68,35 @@ function OrbitalBeaconSculpture() {
       <mesh position={[0, 12, 0]}>
         <cylinderGeometry args={[0.12, 0.9, 24, 16, 1, true]} />
         <meshBasicMaterial
-          color="#f59e0b"
+          color="#F0B96A"
           transparent
           opacity={0.14}
           side={THREE.DoubleSide}
           depthWrite={false}
         />
       </mesh>
-      <pointLight color="#f59e0b" intensity={12} distance={24} decay={2} />
+      <pointLight color="#F0B96A" intensity={12} distance={24} decay={2} />
     </group>
   );
 }
 
 export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean }) {
   const setActivePanel = useGameStore((s) => s.setActivePanel);
-  const floorTex = useMemo(
-    () => createArchitecturalTileTexture('#1b1a28', '#f59e0b', 0.2, 10),
-    []
-  );
 
   return (
     <group>
       <RigidBody type="fixed" colliders={false}>
-        <CylinderCollider args={[1.0, 23]} position={[0, -1.0, 0]} />
-        <CylinderCollider args={[1.2, 2.2]} position={[0, 1.2, -2.5]} />
+        {/* Walkable sky-deck matching comm_tower_deck.glb */}
+        <CylinderCollider args={[1.0, 23.8]} position={[0, -1.0, 0]} />
+        {/* Central beacon pedestal collider */}
+        <CylinderCollider args={[1.85, 2.75]} position={[0, 1.85, -2.5]} />
       </RigidBody>
 
-      {/* High-Altitude Observation Sky-Deck */}
-      <mesh position={[0, -0.75, 0]} receiveShadow>
-        <cylinderGeometry args={[23, 21, 1.5, 48]} />
-        <meshStandardMaterial map={floorTex} roughness={0.5} metalness={0.4} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <torusGeometry args={[22.4, 0.14, 10, 64]} />
-        <meshStandardMaterial
-          color="#f59e0b"
-          emissive="#f59e0b"
-          emissiveIntensity={1.1}
-          toneMapped={false}
-        />
-      </mesh>
-      {/* Towering spire shaft beneath deck */}
-      <mesh position={[0, -16, 0]}>
-        <cylinderGeometry args={[9, 14, 30, 18]} />
-        <meshStandardMaterial color="#151422" roughness={0.78} metalness={0.45} />
-      </mesh>
+      {/* Blender 1K-PBR Communication Tower Deck (7 draw calls, curved glass windscreen, spire shaft, antenna masts) */}
+      <Suspense fallback={null}>
+        <GlbModel url={COMM_TOWER_GLB} lowQuality={lowQuality} />
+      </Suspense>
 
-      {/* Center Beacon Spire Base */}
-      <mesh position={[0, 1.8, -2.5]} castShadow>
-        <cylinderGeometry args={[1.5, 2.4, 3.6, 12]} />
-        <meshStandardMaterial color="#1f1e30" roughness={0.35} metalness={0.75} />
-      </mesh>
       <OrbitalBeaconSculpture />
 
       {/* Three Primary Interactive Consoles */}
@@ -125,7 +106,7 @@ export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean })
         subtitle="Send Direct Message"
         position={[0, 0, 5.2]}
         rotationY={Math.PI}
-        accentColor="#f59e0b"
+        accentColor="#F0B96A"
         onInteract={() => setActivePanel({ type: 'contact' })}
       />
       <InteractiveTerminal
@@ -134,7 +115,7 @@ export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean })
         subtitle="Printable CV / PDF"
         position={[-8.8, 0, -0.8]}
         rotationY={Math.PI / 2.6}
-        accentColor="#d5f76a"
+        accentColor="#DDE5E8"
         onInteract={() => setActivePanel({ type: 'resume' })}
       />
       <InteractiveTerminal
@@ -143,7 +124,7 @@ export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean })
         subtitle="GitHub · LinkedIn · X"
         position={[8.8, 0, -0.8]}
         rotationY={-Math.PI / 2.6}
-        accentColor="#38bdf8"
+        accentColor="#48D6CE"
         onInteract={() => setActivePanel({ type: 'social' })}
       />
 
@@ -153,7 +134,7 @@ export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean })
           <LampBollard
             key={i}
             position={[Math.cos(a) * 16.5, 0, Math.sin(a) * 16.5]}
-            color={i % 2 === 0 ? '#f59e0b' : '#38bdf8'}
+            color={i % 2 === 0 ? '#F0B96A' : '#48D6CE'}
           />
         );
       })}
@@ -166,16 +147,16 @@ export function CommunicationTowerScene({ lowQuality }: { lowQuality: boolean })
         subtitle="Return · WORLD 01"
         position={[0, 0, 19.8]}
         rotationY={Math.PI}
-        accentColor="#38bdf8"
+        accentColor="#48D6CE"
       />
 
-      <AmbientParticles count={lowQuality ? 55 : 160} spread={32} height={22} color="#ffd29d" />
+      <AmbientParticles count={lowQuality ? 55 : 160} spread={32} height={22} color="#F0B96A" />
       <DistrictCollectibles district="communication-tower" />
       <WaterPlane
         y={-8.5}
-        deepColor="#121020"
-        shallowColor="#362738"
-        shimmerColor="#f59e0b"
+        deepColor="#101B2A"
+        shallowColor="#263C50"
+        shimmerColor="#F0B96A"
         lowQuality={lowQuality}
       />
     </group>

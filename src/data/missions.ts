@@ -88,7 +88,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-dev-motion',
     district: 'developer-city',
-    position: [0, 1.35, 14.5],
+    position: [8.5, 1.35, 14.5],
     title: 'Fragment 04 · Depth & Motion',
     category: 'Creative Tech',
     lore: 'Three.js, React Three Fiber, GSAP, and Framer Motion form the Depth & Motion pillar of Aayush’s V2 toolkit.',
@@ -97,7 +97,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-hq-aurel',
     district: 'project-headquarters',
-    position: [-14, 1.35, 11],
+    position: [-7.5, 1.35, 9.5],
     title: 'Fragment 05 · Transactional Booking',
     category: 'Project Insight',
     lore: 'Aurel Hotels assigns rooms across 12 cities inside a transaction while syncing staff check-ins and room readiness.',
@@ -106,7 +106,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-hq-campusbite',
     district: 'project-headquarters',
-    position: [14, 1.35, 11],
+    position: [7.5, 1.35, 9.5],
     title: 'Fragment 06 · Scheduled Pickup',
     category: 'Project Insight',
     lore: 'CampusBite coordinates LPU food stalls around time-window capacities so orders stay manageable at peak hours.',
@@ -133,7 +133,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-museum-codeheist',
     district: 'achievement-museum',
-    position: [0, 1.35, 10.5],
+    position: [0, 1.35, 4.0],
     title: 'Fragment 09 · Code Heist',
     category: 'Milestone',
     lore: 'Two-day hackathon organized by THRYVE at Lovely Professional University, September 18–19, 2026.',

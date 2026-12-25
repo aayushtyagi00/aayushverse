@@ -17,7 +17,21 @@ import { useInteractable } from '@/game/interaction/InteractionRegistry';
 import { createSignTexture } from '@/game/world/textures';
 
 const HUB_V3_URL = '/assets/environments/central-hub/hub_v3_world.glb';
+const AERO_PAVILION_URL = '/assets/buildings/hub_aero_pavilion.glb';
+const STARGATE_PORTAL_URL = '/assets/portals/hub_stargate_portal.glb';
+const LANDSCAPE_SLICE_URL = '/assets/environments/central-hub/hub_landscape_slice.glb';
+
 preloadGlb(HUB_V3_URL);
+preloadGlb(AERO_PAVILION_URL);
+preloadGlb(STARGATE_PORTAL_URL);
+preloadGlb(LANDSCAPE_SLICE_URL);
+
+// Hide legacy v3 Pavilion & Hero Stargate meshes replaced cleanly by Phase 3 modular GLBs
+const REPLACED_V3_PREFIXES = [
+  'SM_Pav_',
+  'HERO_STARGATE_PORTAL',
+  'SM_Gate_',
+];
 
 /**
  * Custom animated GLSL swirling plasma iris overlaid directly inside
@@ -85,7 +99,7 @@ function AnimatedPlasmaIris({
 }
 
 /**
- * Interactive Stargate hotspot, floating destination sign, and matching Rapier
+ * Interactive Stargate hotspot, floating destination sign, and scaled Rapier
  * pillar colliders (keeps center aperture wide open!).
  */
 function StargateInteractionAnchor({
@@ -98,7 +112,8 @@ function StargateInteractionAnchor({
   accentColor,
   signHeight = 12.6,
   irisRadius = 0,
-  irisY = 8.45,
+  irisY = 8.15,
+  cradleX = 4.9,
 }: {
   id: string;
   targetDistrict: DistrictId;
@@ -110,6 +125,7 @@ function StargateInteractionAnchor({
   signHeight?: number;
   irisRadius?: number;
   irisY?: number;
+  cradleX?: number;
 }) {
   const travelToDistrict = useGameStore((s) => s.travelToDistrict);
   const signTex = useMemo(
@@ -137,17 +153,17 @@ function StargateInteractionAnchor({
         travelToDistrict(targetDistrict);
       }}
     >
-      {/* Solid side cradle blockers (center opening remains passable!) */}
+      {/* Scaled side cradle blockers matching each portal's geometry */}
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[1.1, 4.0, 1.4]} position={[-4.9, 4.0, 0]} />
-        <CuboidCollider args={[1.1, 4.0, 1.4]} position={[4.9, 4.0, 0]} />
+        <CuboidCollider args={[1.05, 4.0, 1.35]} position={[-cradleX, 4.0, 0]} />
+        <CuboidCollider args={[1.05, 4.0, 1.35]} position={[cradleX, 4.0, 0]} />
       </RigidBody>
 
       {irisRadius > 0 && (
         <AnimatedPlasmaIris
           radius={irisRadius}
           colorHex={accentColor}
-          position={[0, irisY, 0.08]}
+          position={[0, irisY, 0.1]}
         />
       )}
 
@@ -182,7 +198,7 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
 
   return (
     <group>
-      {/* Complete Rapier Physics Geometry matching hub_v3_world.glb */}
+      {/* Complete Rapier Physics Geometry matching hub_v3_world + modular Phase 3 GLBs */}
       <RigidBody type="fixed" colliders={false}>
         {/* Main walkable valley esplanade & flanking manicured gardens */}
         <CuboidCollider args={[58, 1.0, 82]} position={[0, -0.92, 0]} />
@@ -190,23 +206,59 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
         <CuboidCollider args={[38, 5.2, 15]} position={[0, 4.4, -68]} />
         {/* Citadel approach stairs slope proxy */}
         <CuboidCollider args={[11, 0.4, 6.2]} position={[0, 1.4, -55]} rotation={[0.38, 0, 0]} />
-        {/* Terraced Solarpunk River Pavilion East wing */}
-        <CuboidCollider args={[8.5, 6.5, 14.5]} position={[20, 5.5, -22]} />
-        {/* Hero Bronze Stargate circular dais */}
-        <CylinderCollider args={[0.9, 8.2]} position={[-23.5, 0.85, -4.0]} />
+        {/* Phase 3 Slice A: Horizon Research Pavilion (exact rounded podium footprint) */}
+        <CuboidCollider args={[9.2, 6.5, 13.8]} position={[19.5, 6.0, -22.0]} />
+        {/* Phase 3 Slice B: Meridian Stargate Dais + relay pylons */}
+        <CylinderCollider args={[0.85, 7.6]} position={[-23.5, 0.85, -4.0]} />
+        <CylinderCollider args={[4.4, 1.9]} position={[-33.8, 4.4, -2.0]} />
+        <CylinderCollider args={[4.4, 1.9]} position={[-13.2, 4.4, -6.0]} />
         {/* Secondary Stargate daises */}
         <CylinderCollider args={[0.35, 6.2]} position={[21.5, 0.32, 24.0]} />
         <CylinderCollider args={[0.35, 5.8]} position={[-23.0, 0.32, 30.0]} />
         <CylinderCollider args={[0.35, 5.4]} position={[19.0, 0.32, 44.0]} />
-        {/* Invisible safety perimeter walls keeping avatar inside scenic valley */}
+        {/* Safety perimeter walls keeping avatar inside scenic valley */}
         <CuboidCollider args={[1.0, 10, 82]} position={[-56, 5, 0]} />
         <CuboidCollider args={[1.0, 10, 82]} position={[56, 5, 0]} />
         <CuboidCollider args={[58, 10, 1.0]} position={[0, 5, 76]} />
       </RigidBody>
 
-      {/* Theme-Locked Blender 5.3.1 Central Hub World (25 packed PBR maps + alpha-cutout trees) */}
+      {/* Base Valley, Citadel, Esplanade, Pools, Mountains & Skyline (legacy Pav/Gate hidden) */}
       <Suspense fallback={null}>
-        <GlbModel url={HUB_V3_URL} lowQuality={lowQuality} />
+        <GlbModel
+          url={HUB_V3_URL}
+          lowQuality={lowQuality}
+          hidePrefixes={REPLACED_V3_PREFIXES}
+        />
+      </Suspense>
+
+      {/* Phase 3 Slice A: Horizon Research Pavilion (9 draw calls, 1K PBR, interior lights!) */}
+      <Suspense fallback={null}>
+        <GlbModel
+          url={AERO_PAVILION_URL}
+          position={[19.5, 0.0, -22.0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          lowQuality={lowQuality}
+        />
+      </Suspense>
+
+      {/* Phase 3 Slice B: Meridian Stargate Portal (7 draw calls, 1K PBR, curved cradles!) */}
+      <Suspense fallback={null}>
+        <GlbModel
+          url={STARGATE_PORTAL_URL}
+          position={[-23.5, 0.0, -4.0]}
+          rotation={[0, -0.42, 0]}
+          lowQuality={lowQuality}
+        />
+      </Suspense>
+
+      {/* Phase 3 Slice C: Botanical Riverfront Garden Slice (10 draw calls, cambered 1K leaf sprigs!) */}
+      <Suspense fallback={null}>
+        <GlbModel
+          url={LANDSCAPE_SLICE_URL}
+          position={[-38.5, 0.25, 16.0]}
+          rotation={[0, 0.32, 0]}
+          lowQuality={lowQuality}
+        />
       </Suspense>
 
       {/* Interactive World Map Kiosk along the Grand Esplanade */}
@@ -242,8 +294,25 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
         const isHQ = d.id === 'project-headquarters';
         const isDev = d.id === 'developer-city';
         const signHeight = isHQ ? 24.5 : isDev ? 17.5 : 11.4;
-        const irisRadius = isHQ ? 3.4 : isDev ? 5.15 : d.id === 'ai-research' ? 3.55 : d.id === 'achievement-museum' ? 3.35 : 3.05;
-        const irisY = isHQ ? 12.6 : isDev ? 8.45 : d.id === 'ai-research' ? 5.42 : d.id === 'achievement-museum' ? 5.18 : 4.82;
+        const irisRadius = isHQ
+          ? 3.4
+          : isDev
+          ? 5.05
+          : d.id === 'ai-research'
+          ? 3.55
+          : d.id === 'achievement-museum'
+          ? 3.35
+          : 3.05;
+        const irisY = isHQ
+          ? 12.6
+          : isDev
+          ? 8.15
+          : d.id === 'ai-research'
+          ? 5.42
+          : d.id === 'achievement-museum'
+          ? 5.18
+          : 4.82;
+        const cradleX = isHQ ? 5.2 : isDev ? 6.6 : d.id === 'ai-research' ? 4.2 : 3.9;
         return (
           <StargateInteractionAnchor
             key={d.id}
@@ -263,6 +332,7 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
             signHeight={signHeight}
             irisRadius={irisRadius}
             irisY={irisY}
+            cradleX={cradleX}
           />
         );
       })}

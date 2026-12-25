@@ -236,12 +236,12 @@ export function GameHud() {
           </div>
         </div>
 
-        {/* Floating Toast Notification */}
+        {/* Floating Toast Notification (sits below top bar & above avatar so it never overlaps HUD cards or player) */}
         {toast && !activePanel && (
-          <div className="pointer-events-none mx-auto max-w-md">
+          <div className="pointer-events-none fixed left-1/2 top-[92px] z-30 max-w-xs -translate-x-1/2 px-3">
             <div
-              className="hud-panel flex items-start gap-3 rounded-xl px-4 py-3 text-left"
-              style={{ borderColor: `${toast.accent ?? '#38bdf8'}66` }}
+              className="hud-panel flex items-start gap-2.5 rounded-xl px-3.5 py-2 text-left"
+              style={{ borderColor: `${toast.accent ?? '#48D6CE'}66` }}
             >
               <Sparkles
                 className="mt-0.5 h-4 w-4 shrink-0"

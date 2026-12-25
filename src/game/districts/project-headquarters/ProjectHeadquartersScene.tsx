@@ -6,6 +6,7 @@ import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import { LEGACY_V1_PROJECTS, VERIFIED_PROJECTS } from '@/data/projects';
 import type { ProjectEntry } from '@/types/game';
 import { useGameStore } from '@/stores/gameStore';
+import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
 import { PortalGate } from '@/game/world/PortalGate';
 import { WaterPlane } from '@/game/world/WaterPlane';
 import {
@@ -16,12 +17,22 @@ import {
   LampBollard,
 } from '@/game/world/EnvironmentPrimitives';
 import {
-  createArchitecturalTileTexture,
   createProjectScreenTexture,
   createSignTexture,
 } from '@/game/world/textures';
 
-function ProjectRealScreen({ src, position, rotationY }: { src: string; position: [number, number, number]; rotationY: number }) {
+const PROJECT_HQ_GLB = '/assets/environments/project-headquarters/project_hq_campus.glb';
+preloadGlb(PROJECT_HQ_GLB);
+
+function ProjectRealScreen({
+  src,
+  position,
+  rotationY,
+}: {
+  src: string;
+  position: [number, number, number];
+  rotationY: number;
+}) {
   const tex = useTexture(src);
   return (
     <mesh position={position} rotation={[0, rotationY, 0]}>
@@ -75,7 +86,7 @@ function ProjectPavilion({
       {/* Raised gallery slab */}
       <mesh position={[0, 0.18, 0]} receiveShadow castShadow>
         <boxGeometry args={[10.4, 0.36, 8.8]} />
-        <meshStandardMaterial color="#1d242a" roughness={0.5} metalness={0.35} />
+        <meshStandardMaterial color="#101B2A" roughness={0.44} metalness={0.45} />
       </mesh>
       <mesh position={[0, 0.38, 4.15]}>
         <boxGeometry args={[10.0, 0.06, 0.25]} />
@@ -90,11 +101,11 @@ function ProjectPavilion({
       {/* Architectural canopy roof & rear monolith */}
       <mesh position={[0, 3.6, -1.6]} castShadow receiveShadow>
         <boxGeometry args={[9.4, 6.6, 4.6]} />
-        <meshStandardMaterial color="#151c24" roughness={0.42} metalness={0.52} />
+        <meshStandardMaterial color="#263C50" roughness={0.38} metalness={0.58} />
       </mesh>
       <mesh position={[0, 7.05, 0.2]} castShadow>
         <boxGeometry args={[10.8, 0.5, 8.2]} />
-        <meshStandardMaterial color="#212b34" roughness={0.35} metalness={0.6} />
+        <meshStandardMaterial color="#DDE5E8" roughness={0.28} metalness={0.62} />
       </mesh>
       <mesh position={[0, 7.34, 4.15]}>
         <boxGeometry args={[10.6, 0.1, 0.22]} />
@@ -138,12 +149,18 @@ function ProjectPavilion({
       {[-4.7, 4.7].map((cx) => (
         <mesh key={cx} position={[cx, 3.5, 3.6]} castShadow>
           <boxGeometry args={[0.38, 6.7, 0.38]} />
-          <meshStandardMaterial color="#2c3742" roughness={0.35} metalness={0.72} />
+          <meshStandardMaterial color="#DDE5E8" roughness={0.32} metalness={0.78} />
         </mesh>
       ))}
 
       {/* Subtle architectural spotlight */}
-      <pointLight position={[0, 5.8, 2.8]} color={project.accentColor} intensity={5} distance={13} decay={2} />
+      <pointLight
+        position={[0, 5.8, 2.8]}
+        color={project.accentColor}
+        intensity={5.5}
+        distance={14}
+        decay={2}
+      />
 
       {/* Interactive Inspection Terminal */}
       <InteractiveTerminal
@@ -163,19 +180,15 @@ function ProjectPavilion({
 export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }) {
   const setActivePanel = useGameStore((s) => s.setActivePanel);
   const recordProjectInspect = useGameStore((s) => s.recordProjectInspect);
-  const floorTex = useMemo(
-    () => createArchitecturalTileTexture('#1b2221', '#d5f76a', 0.16, 16),
-    []
-  );
   const archiveSignTex = useMemo(
-    () => createSignTexture('LEGACY V1 ARCHIVE', 'RECOVERED CONCEPTS · VERIFY LINKS', '#94a3b8'),
+    () => createSignTexture('LEGACY V1 ARCHIVE', 'RECOVERED CONCEPTS · VERIFY LINKS', '#F0B96A', '#101B2A'),
     []
   );
 
-  // Compute grid positions automatically for any number of verified projects
+  // Compute flanking exhibition slots clear of the grand central Titanium arched canopies (±11.8)
   const pavilionSlots = useMemo(() => {
     return VERIFIED_PROJECTS.map((project, idx) => {
-      const col = idx % 2 === 0 ? -13.5 : 13.5;
+      const col = idx % 2 === 0 ? -16.5 : 16.5;
       const row = Math.floor(idx / 2);
       const z = -9 + row * 15.5;
       const facing = idx % 2 === 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -185,10 +198,10 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
 
   const trees = useMemo<[number, number, number, number?][]>(
     () => [
-      [-26, 0, -24, 1.15],
-      [26, 0, -24, 1.15],
-      [-26, 0, 22, 1.0],
-      [26, 0, 22, 1.0],
+      [-27, 0, -24, 1.15],
+      [27, 0, -24, 1.15],
+      [-27, 0, 22, 1.05],
+      [27, 0, 22, 1.05],
     ],
     []
   );
@@ -196,33 +209,20 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
   return (
     <group>
       <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider args={[31, 1.0, 32]} position={[0, -1.0, 0]} />
+        {/* Main walkable campus deck matching project_hq_campus.glb */}
+        <CuboidCollider args={[32, 1.0, 33]} position={[0, -1.0, 0]} />
+        {/* North Legacy V1 Archive Hall collider */}
+        <CuboidCollider args={[11.2, 3.5, 3.3]} position={[0, 3.5, -26.2]} />
+        {/* Safety perimeter walls */}
+        <CuboidCollider args={[0.8, 8, 33]} position={[-31.5, 4, 0]} />
+        <CuboidCollider args={[0.8, 8, 33]} position={[31.5, 4, 0]} />
+        <CuboidCollider args={[32, 8, 0.8]} position={[0, 4, -32.2]} />
       </RigidBody>
 
-      {/* Exhibition Campus Floor */}
-      <mesh position={[0, -0.75, 0]} receiveShadow>
-        <boxGeometry args={[62, 1.5, 64]} />
-        <meshStandardMaterial map={floorTex} roughness={0.55} metalness={0.25} />
-      </mesh>
-      <mesh position={[0, -4.4, 0]}>
-        <boxGeometry args={[58, 5.8, 60]} />
-        <meshStandardMaterial color="#121817" roughness={0.9} />
-      </mesh>
-
-      {/* Central Boulevard */}
-      <mesh position={[0, 0.03, 1]} receiveShadow>
-        <boxGeometry args={[7.2, 0.06, 54]} />
-        <meshStandardMaterial color="#121918" roughness={0.4} metalness={0.45} />
-      </mesh>
-      <mesh position={[0, 0.065, 1]}>
-        <boxGeometry args={[0.18, 0.02, 52]} />
-        <meshStandardMaterial
-          color="#d5f76a"
-          emissive="#d5f76a"
-          emissiveIntensity={1.2}
-          toneMapped={false}
-        />
-      </mesh>
+      {/* Blender 1K-PBR Project HQ Campus (7 draw calls, Titanium boulevard, arched canopies, North Archive Hall) */}
+      <Suspense fallback={null}>
+        <GlbModel url={PROJECT_HQ_GLB} lowQuality={lowQuality} />
+      </Suspense>
 
       {/* Data-Driven Verified V2 Project Pavilions */}
       {pavilionSlots.map(({ project, position, facing }) => (
@@ -234,17 +234,10 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
         />
       ))}
 
-      {/* Legacy V1 Archive Gallery (North Wing) */}
-      <group position={[0, 0, -23.5]}>
-        <RigidBody type="fixed" colliders={false}>
-          <CuboidCollider args={[10, 3.0, 2.2]} position={[0, 3.0, -2.5]} />
-        </RigidBody>
-        <mesh position={[0, 3.1, -2.5]} castShadow>
-          <boxGeometry args={[20.5, 6.2, 4.4]} />
-          <meshStandardMaterial color="#131922" roughness={0.5} metalness={0.48} />
-        </mesh>
-        <mesh position={[0, 4.9, -0.25]}>
-          <planeGeometry args={[9.4, 2.4]} />
+      {/* Legacy V1 Archive Sign & Terminals anchored to Blender North Archive Hall */}
+      <group position={[0, 0, -22.65]}>
+        <mesh position={[0, 4.9, 0]}>
+          <planeGeometry args={[9.4, 2.3]} />
           <meshBasicMaterial map={archiveSignTex} />
         </mesh>
 
@@ -269,11 +262,11 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
         })}
       </group>
 
-      {/* Walkway lamps */}
+      {/* Walkway lamps flanking Titanium boulevard */}
       {[-12, -2, 8, 18].map((z) => (
         <React.Fragment key={z}>
-          <LampBollard position={[-4.2, 0, z]} color="#d5f76a" />
-          <LampBollard position={[4.2, 0, z]} color="#d5f76a" />
+          <LampBollard position={[-4.5, 0, z]} color="#F0B96A" />
+          <LampBollard position={[4.5, 0, z]} color="#48D6CE" />
         </React.Fragment>
       ))}
 
@@ -285,17 +278,17 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
         subtitle="Return · WORLD 01"
         position={[0, 0, 28.5]}
         rotationY={Math.PI}
-        accentColor="#38bdf8"
+        accentColor="#48D6CE"
       />
 
-      <InstancedTrees positions={trees} foliageColor="#2a4733" />
-      <AmbientParticles count={lowQuality ? 55 : 150} spread={38} height={18} color="#d5f76a" />
+      <InstancedTrees positions={trees} foliageColor="#264b3b" />
+      <AmbientParticles count={lowQuality ? 55 : 150} spread={38} height={18} color="#F0B96A" />
       <DistrictCollectibles district="project-headquarters" />
       <WaterPlane
         y={-2.5}
-        deepColor="#0d1715"
-        shallowColor="#1c3830"
-        shimmerColor="#d5f76a"
+        deepColor="#101B2A"
+        shallowColor="#263C50"
+        shimmerColor="#F0B96A"
         lowQuality={lowQuality}
       />
     </group>
