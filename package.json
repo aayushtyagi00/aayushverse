@@ -1,0 +1,36 @@
+{
+  "name": "aayushverse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AAYUSHVERSE — Interactive 3D Game Portfolio of Aayush Tyagi",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:data": "node --experimental-strip-types scripts/verify-data.mjs"
+  },
+  "dependencies": {
+    "@react-three/drei": "10.0.8",
+    "@react-three/fiber": "9.1.2",
+    "@react-three/rapier": "2.1.0",
+    "gsap": "3.13.0",
+    "lucide-react": "0.511.0",
+    "next": "15.3.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "three": "0.176.0",
+    "zustand": "5.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "0.176.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.3"
+  }
+}
