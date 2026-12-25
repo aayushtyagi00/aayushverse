@@ -1,7 +1,8 @@
 'use client';
 
 import React, { Component, Suspense, useEffect, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Environment, Lightformer } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '@/stores/gameStore';
@@ -36,6 +37,61 @@ class WebGLErrorBoundary extends Component<
   }
 }
 
+/**
+ * Procedural HDR-like IBL cubemap so Titanium Silver (#DDE5E8), Warm Gold (#F0B96A),
+ * Steel Blue (#263C50), and Architectural Glass gleam identically to Blender!
+ * Zero external HDR network requests.
+ */
+function ProceduralWorldIBL({ isDaylight }: { isDaylight: boolean }) {
+  return (
+    <Environment resolution={256} frames={1} environmentIntensity={isDaylight ? 0.92 : 0.65}>
+      {/* Upper sky dome bounce */}
+      <Lightformer
+        form="ring"
+        intensity={isDaylight ? 2.1 : 1.1}
+        color={isDaylight ? '#a9d0f2' : '#4f7ea8'}
+        position={[0, 14, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
+        scale={28}
+      />
+      {/* Golden key sun disc */}
+      <Lightformer
+        form="circle"
+        intensity={isDaylight ? 4.2 : 2.5}
+        color="#ffe8c2"
+        position={[18, 9, 12]}
+        scale={9}
+      />
+      {/* Soft warm horizon strip */}
+      <Lightformer
+        form="rect"
+        intensity={isDaylight ? 1.5 : 0.9}
+        color={isDaylight ? '#f2dfbe' : '#4e3f52'}
+        position={[-16, 4, -14]}
+        rotation={[0, Math.PI / 4, 0]}
+        scale={[26, 6, 1]}
+      />
+      {/* Cool Steel-Blue ground bounce */}
+      <Lightformer
+        form="rect"
+        intensity={0.7}
+        color="#263C50"
+        position={[0, -6, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        scale={[36, 36, 1]}
+      />
+    </Environment>
+  );
+}
+
+function StudioCameraRig() {
+  useFrame(({ camera }) => {
+    camera.position.lerp(new THREE.Vector3(0, 1.85, 5.2), 0.12);
+    camera.lookAt(0, 1.0, 0);
+  });
+  return null;
+}
+
 function CharacterSelectStudio() {
   const character = useGameStore((s) => s.character);
   const meta = CHARACTER_MAP[character];
@@ -44,16 +100,10 @@ function CharacterSelectStudio() {
   const draggingRef = useRef(false);
 
   useEffect(() => {
-    const onDown = () => {
-      draggingRef.current = true;
-    };
-    const onUp = () => {
-      draggingRef.current = false;
-    };
+    const onDown = () => { draggingRef.current = true; };
+    const onUp = () => { draggingRef.current = false; };
     const onMove = (e: MouseEvent) => {
-      if (draggingRef.current) {
-        dragYawRef.current += e.movementX * 0.012;
-      }
+      if (draggingRef.current) dragYawRef.current += e.movementX * 0.012;
     };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('mouseup', onUp);
@@ -67,28 +117,26 @@ function CharacterSelectStudio() {
 
   useFrame((_, delta) => {
     if (turntableRef.current) {
-      if (!draggingRef.current) {
-        dragYawRef.current += Math.min(delta, 0.05) * 0.42;
-      }
+      if (!draggingRef.current) dragYawRef.current += Math.min(delta, 0.05) * 0.4;
       turntableRef.current.rotation.y = dragYawRef.current;
     }
   });
 
   return (
     <group position={[0, 0, 0]}>
-      <SkyDome topColor="#060b14" horizonColor="#15243b" />
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[5, 8, 6]} intensity={2.2} color="#f8fafc" castShadow />
-      <pointLight position={[-4, 3, 3]} intensity={9} color={meta.accentColor} distance={14} />
-      <pointLight position={[4, 2, -3]} intensity={6} color="#38bdf8" distance={14} />
+      <ProceduralWorldIBL isDaylight={false} />
+      <SkyDome topColor="#101B2A" horizonColor="#263C50" />
+      <ambientLight intensity={0.65} />
+      <directionalLight position={[5, 8, 6]} intensity={2.4} color="#fff2dc" castShadow />
+      <pointLight position={[-4, 3, 3]} intensity={10} color={meta.accentColor} distance={14} />
+      <pointLight position={[4, 2, -3]} intensity={6} color="#F0B96A" distance={14} />
 
-      {/* Studio pedestal */}
       <mesh position={[0, -0.18, 0]} receiveShadow>
-        <cylinderGeometry args={[2.1, 2.45, 0.36, 40]} />
-        <meshStandardMaterial color="#111927" roughness={0.38} metalness={0.68} />
+        <cylinderGeometry args={[2.1, 2.45, 0.36, 48]} />
+        <meshStandardMaterial color="#101B2A" roughness={0.32} metalness={0.78} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
-        <torusGeometry args={[2.02, 0.05, 10, 48]} />
+        <torusGeometry args={[2.02, 0.04, 12, 64]} />
         <meshStandardMaterial
           color={meta.accentColor}
           emissive={meta.accentColor}
@@ -97,20 +145,8 @@ function CharacterSelectStudio() {
         />
       </mesh>
 
-      {/* Background glowing studio arch */}
-      <mesh position={[0, 2.3, -4.5]}>
-        <torusGeometry args={[3.4, 0.04, 10, 64]} />
-        <meshStandardMaterial
-          color={meta.accentColor}
-          emissive={meta.accentColor}
-          emissiveIntensity={1.0}
-          transparent
-          opacity={0.55}
-        />
-      </mesh>
-
-      <group ref={turntableRef} position={[0, 0.02, 0]} scale={1.38}>
-        <CharacterAvatar character={character} previewMode />
+      <group ref={turntableRef} position={[0, 0.02, 0]} scale={1.15}>
+        <CharacterAvatar character={character} animState="Idle" previewMode />
       </group>
     </group>
   );
@@ -121,6 +157,7 @@ function ActiveDistrictWorld() {
   const graphics = useSettingsStore((s) => s.graphics);
   const meta = DISTRICTS[district];
   const lowQuality = graphics === 'low';
+  const isHubDaylight = district === 'central-hub';
   const shadowSize = graphics === 'high' ? 2048 : graphics === 'medium' ? 1024 : 512;
 
   return (
@@ -128,9 +165,16 @@ function ActiveDistrictWorld() {
       <color attach="background" args={[meta.skyTop]} />
       <fog attach="fog" args={[meta.fogColor, meta.fogNear, meta.fogFar]} />
       <SkyDome topColor={meta.skyTop} horizonColor={meta.skyHorizon} />
+      <ProceduralWorldIBL isDaylight={isHubDaylight} />
 
-      <hemisphereLight args={[meta.sunColor, meta.fogColor, meta.ambientIntensity * 0.85]} />
-      <ambientLight intensity={meta.ambientIntensity * 0.45} />
+      <hemisphereLight
+        args={[
+          isHubDaylight ? '#cfe6fa' : meta.sunColor,
+          isHubDaylight ? '#263C50' : meta.fogColor,
+          isHubDaylight ? 0.95 : meta.ambientIntensity * 0.85,
+        ]}
+      />
+      <ambientLight intensity={isHubDaylight ? 0.25 : meta.ambientIntensity * 0.4} />
       <directionalLight
         position={meta.sunPosition}
         color={meta.sunColor}
@@ -139,15 +183,17 @@ function ActiveDistrictWorld() {
         shadow-mapSize-width={shadowSize}
         shadow-mapSize-height={shadowSize}
         shadow-camera-near={1}
-        shadow-camera-far={130}
-        shadow-camera-left={-38}
-        shadow-camera-right={38}
-        shadow-camera-top={38}
-        shadow-camera-bottom={-38}
-        shadow-bias={-0.0005}
+        shadow-camera-far={240}
+        shadow-camera-left={-78}
+        shadow-camera-right={78}
+        shadow-camera-top={78}
+        shadow-camera-bottom={-78}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.045}
       />
 
-      <Physics gravity={[0, -20, 0]} timeStep="vary">
+      {/* Crisp arcade-tuned gravity (-24 m/s²) paired with JUMP_SPEED 9.4 for natural feel */}
+      <Physics gravity={[0, -24, 0]} timeStep="vary">
         {district === 'central-hub' && <CentralHubScene lowQuality={lowQuality} />}
         {district === 'developer-city' && <DeveloperCityScene lowQuality={lowQuality} />}
         {district === 'project-headquarters' && (
@@ -165,6 +211,33 @@ function ActiveDistrictWorld() {
       </Physics>
     </>
   );
+}
+
+/**
+ * Lightweight FPS / Draw-Call / Triangle reporter inside window.__AAYUSHVERSE_PERF
+ * for honest performance auditing without spamming React renders.
+ */
+function PerfProbe() {
+  const { gl } = useThree();
+  const frames = useRef(0);
+  const acc = useRef(0);
+  useFrame((_, delta) => {
+    frames.current++;
+    acc.current += delta;
+    if (acc.current >= 0.5) {
+      const fps = Math.round(frames.current / acc.current);
+      (window as unknown as Record<string, unknown>).__AAYUSHVERSE_PERF = {
+        fps,
+        calls: gl.info.render.calls,
+        triangles: gl.info.render.triangles,
+        geometries: gl.info.memory.geometries,
+        textures: gl.info.memory.textures,
+      };
+      frames.current = 0;
+      acc.current = 0;
+    }
+  });
+  return null;
 }
 
 export function AayushverseCanvas() {
@@ -196,14 +269,14 @@ export function AayushverseCanvas() {
     <WebGLErrorBoundary onError={(msg) => setWebglError(msg)}>
       <div className="fixed inset-0 z-0">
         <Canvas
-          shadows={graphics !== 'low'}
+          shadows={graphics !== 'low' ? 'percentage' : false}
           dpr={dpr}
-          camera={{ fov: 56, near: 0.2, far: 300, position: [0, 14, 32] }}
+          camera={{ fov: 54, near: 0.2, far: 820, position: [0, 8, 56] }}
           gl={{
             antialias: graphics !== 'low',
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
-            toneMappingExposure: 1.08,
+            toneMappingExposure: 1.04,
           }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (e) => {
@@ -212,12 +285,13 @@ export function AayushverseCanvas() {
             });
           }}
         >
+          <PerfProbe />
           <InteractionRegistryProvider>
             <Suspense fallback={null}>
               {phase === 'character-select' ? (
                 <>
                   <CharacterSelectStudio />
-                  <PlayerController />
+                  <StudioCameraRig />
                 </>
               ) : (
                 <ActiveDistrictWorld />

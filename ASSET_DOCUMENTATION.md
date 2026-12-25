@@ -13,6 +13,15 @@
 | `public/assets/certificates/generative-ai-career-essentials.jpg` | `https://new.aayushtyagi.live/certificates/generative-ai-career-essentials.jpg` | JPEG (46 KB) | Achievement Museum 3D exhibit #3 & zoom lightbox | Verified Microsoft · LinkedIn Learning certificate |
 | `public/assets/certificates/code-heist.jpg` | `https://new.aayushtyagi.live/certificates/code-heist.jpg` | JPEG (71 KB) | Achievement Museum 3D exhibit #4 & zoom lightbox | Verified THRYVE · LPU participation certificate |
 
+## Blender 5.3.1 Authored GLB Assets (Phase 3 Polished Central Hub World)
+
+Source master file: `blender/source/central_hub_v2_benchmark.blend` (15 packed seamless PBR image textures + alpha-cutout botanical leaf-sprig cards, metric scale `1u = 1m`, `+Y Up` exported).
+
+| Path | Format & Size | Tris / Scope | Usage |
+| --- | --- | --- | --- |
+| `public/assets/environments/central-hub/hub_v2_world.glb` | GLB (5.42 MB) | 92,238 tris / 872 objects (Twin-Tower Citadel, 5 Stargate turbine portals, Grand Travertine Esplanade, 3 concentric pools, Solarpunk River Pavilion + curved bridge, branching broadleaf trees with alpha-cutout leaf cards, distant skyline spires, alpine granite/moss mountains) | Live Central Hub (`WORLD 01`) sunlit valley environment |
+| `public/assets/buildings/portal_gate_base.glb` | GLB (114 KB) | Modular portal frame backup | Optional starter reference |
+
 ## Drop-in Folders Prepared for Future GLB/GLTF Upgrades
 
 - `public/assets/characters/` — Replace procedural avatars (`The Engineer`, `The Explorer`, `The Synth`) inside `src/game/player/CharacterModels.tsx` with rigged `.glb` models (Draco/KTX2 compressed) while keeping the shared Rapier capsule collider unchanged.

@@ -49,6 +49,16 @@
 - [x] Procedural canvas PBR textures (concrete, brushed metal, plaza tiles, signage, project screens).
 - [x] District transitions, particle atmosphere, lighting balance.
 
+## Phase 2 & 3: Visual Theme Lock, Hub v3 Benchmark, Rigged Character & Physics Audit
+- [x] Authored theme-lock docs: `AAYUSHVERSE_VISUAL_THEME.md`, `AAYUSHVERSE_REFERENCE_LIBRARY.md`, `AAYUSHVERSE_DISTRICT_ART_DIRECTION.md`, `CENTRAL_HUB_VISUAL_REDESIGN.md`.
+- [x] Rebuilt Central Hub onto exact 5-color master palette (`#101B2A`, `#263C50`, `#DDE5E8`, `#48D6CE`, `#F0B96A`) with curved Stargate cradles, Warm Gold Citadel trim, ashlar stone-silver esplanade, and 25 packed PBR textures (`hub_v3_world.glb`, 5.30 MB).
+- [x] Built rigged humanoid GLB (`humanoid_rigged.glb`, 212.8 KB, 13 bones, 5 baked clips: `Idle`, `Walk`, `Run`, `Jump`, `Land`) wired with Drei `useAnimations` and dynamic class tinting (`Engineer`, `Explorer`, `Synth`).
+- [x] Added procedural Lightformer IBL `<Environment>` + animated GLSL Stargate plasma irises + green botanical hedge/lawn parity in `AssetLoader.tsx`.
+- [x] Repaired all Rapier physics bugs in `PlayerController.tsx` (raycast ground check, coyote time, jump buffer, slope limit, crisp accel/decel, gravity `-24`, camera boom raycast, full Hub/Stargate colliders).
+- [x] Fixed `CharacterSelectStudio` crash (`useRapier must be used within <Physics />!`) via `<StudioCameraRig />`.
+- [x] Live browser QA verified: `SKIP INTRO`, all 3 character tint switches, `START JOURNEY`, live Hub visuals (green hedges, forward-facing avatar, glowing bronze Stargate + GLSL plasma), `W`/`Space` movement, `[V]` camera toggle, `MAP [M]` (0 console errors, 0 failed network requests).
+- [ ] Optional polish: replace stylized rigged humanoid mesh with higher-poly sculpted/licensed `.glb` humanoid; read live `window.__AAYUSHVERSE_PERF` on RTX 5050 hardware (blocked inside browser sandbox).
+
 ## Phase 8: Testing, Optimization & Verification
 - [x] TypeScript `tsc --noEmit` & production `next build` (0 warnings, 0 errors).
 - [x] Data & asset integrity verification script (`scripts/verify-data.mjs`).

@@ -1,22 +1,38 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { RigidBody, CapsuleCollider, type RapierRigidBody } from '@react-three/rapier';
+import {
+  RigidBody,
+  CapsuleCollider,
+  useRapier,
+  type RapierRigidBody,
+} from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '@/stores/gameStore';
 import { DISTRICTS } from '@/data/districts';
-import { CharacterAvatar } from './CharacterModels';
+import { CharacterAvatar, type AnimState } from './CharacterModels';
 import { soundEngine } from '@/game/audio/soundEngine';
 
-const MOVE_SPEED = 8.4;
-const SPRINT_SPEED = 14.2;
-const JUMP_IMPULSE = 7.4;
+// Tuned crisp action-adventure physics constants
+const WALK_SPEED = 7.4;
+const SPRINT_SPEED = 13.0;
+const GROUND_ACCEL = 14.0;   // Crisp acceleration curve
+const GROUND_DECEL = 18.0;   // Snappy stop (no ice sliding!)
+const AIR_CONTROL = 4.2;     // Realistic reduced steering while airborne
+const JUMP_SPEED = 9.4;      // Clean ~1.84m jump apex against gravity -24
+const COYOTE_TIME = 0.12;    // Generous forgiveness walking off ledges
+const JUMP_BUFFER = 0.12;    // Queue jump slightly before touchdown
+const CAPSULE_HALF_H = 0.50;
+const CAPSULE_RADIUS = 0.35;
+const GROUND_RAY_LEN = 0.24; // Probe right beneath capsule bottom
+const MAX_SLOPE_NY = 0.58;   // ~54 deg walkable slope ceiling
 
 export function PlayerController() {
   const rbRef = useRef<RapierRigidBody>(null);
   const visualRef = useRef<THREE.Group>(null);
   const { camera, gl } = useThree();
+  const { world, rapier } = useRapier();
 
   const phase = useGameStore((s) => s.phase);
   const district = useGameStore((s) => s.district);
@@ -24,27 +40,36 @@ export function PlayerController() {
   const cameraMode = useGameStore((s) => s.cameraMode);
   const activePanel = useGameStore((s) => s.activePanel);
   const isTransitioning = useGameStore((s) => s.isTransitioning);
-  const isMoving = useGameStore((s) => s.isMoving);
-  const isSprinting = useGameStore((s) => s.isSprinting);
+
+  const [animState, setAnimState] = useState<AnimState>('Idle');
+  const animStateRef = useRef<AnimState>('Idle');
 
   const keysRef = useRef<Record<string, boolean>>({});
   const yawRef = useRef(Math.PI);
-  const pitchRef = useRef(0.28);
+  const pitchRef = useRef(0.26);
   const charYawRef = useRef(0);
   const draggingRef = useRef(false);
+
   const groundedRef = useRef(true);
+  const wasGroundedRef = useRef(true);
+  const coyoteTimerRef = useRef(0);
+  const jumpBufferRef = useRef(0);
+  const landAnimTimerRef = useRef(0);
   const stepTimerRef = useRef(0);
   const storeSyncTimerRef = useRef(0);
-  const currentCamPos = useRef(new THREE.Vector3(0, 6, 25));
-  const currentLookAt = useRef(new THREE.Vector3(0, 2, 14));
-  const lastDistrictRef = useRef(district);
+  const currentCamPos = useRef(new THREE.Vector3(0, 6, 56));
+  const currentLookAt = useRef(new THREE.Vector3(0, 2, 42));
+  const currentCamDist = useRef(7.2);
 
   // Teleport cleanly to district spawn on district change
   useEffect(() => {
     const meta = DISTRICTS[district];
     yawRef.current = meta.spawnYaw;
-    charYawRef.current = meta.spawnYaw - Math.PI;
-    pitchRef.current = 0.25;
+    charYawRef.current = meta.spawnYaw;
+    pitchRef.current = 0.14;
+    coyoteTimerRef.current = 0;
+    jumpBufferRef.current = 0;
+    landAnimTimerRef.current = 0;
 
     if (rbRef.current) {
       rbRef.current.setTranslation(
@@ -53,7 +78,6 @@ export function PlayerController() {
       );
       rbRef.current.setLinvel({ x: 0, y: 0, z: 0 }, true);
     }
-    lastDistrictRef.current = district;
   }, [district]);
 
   // Keyboard & mouse controls
@@ -66,16 +90,12 @@ export function PlayerController() {
 
       if (e.code === 'KeyV' && !e.repeat) {
         const s = useGameStore.getState();
-        if (s.phase === 'playing' && !s.activePanel) {
-          s.toggleCameraMode();
-        }
+        if (s.phase === 'playing' && !s.activePanel) s.toggleCameraMode();
       }
       if (e.code === 'Space' && !e.repeat) {
         const s = useGameStore.getState();
-        if (s.phase === 'playing' && !s.activePanel && !s.isTransitioning && rbRef.current && groundedRef.current) {
-          const vel = rbRef.current.linvel();
-          rbRef.current.setLinvel({ x: vel.x, y: JUMP_IMPULSE, z: vel.z }, true);
-          groundedRef.current = false;
+        if (s.phase === 'playing' && !s.activePanel && !s.isTransitioning) {
+          jumpBufferRef.current = JUMP_BUFFER;
         }
       }
     };
@@ -89,11 +109,11 @@ export function PlayerController() {
       if (s.phase !== 'playing' || s.activePanel || s.isTransitioning) return;
 
       if (document.pointerLockElement === gl.domElement || draggingRef.current) {
-        const sens = document.pointerLockElement === gl.domElement ? 0.0024 : 0.0042;
+        const sens = document.pointerLockElement === gl.domElement ? 0.0023 : 0.0042;
         yawRef.current -= e.movementX * sens;
         pitchRef.current = THREE.MathUtils.clamp(
           pitchRef.current + e.movementY * sens,
-          s.cameraMode === 'first-person' ? -0.78 : -0.18,
+          s.cameraMode === 'first-person' ? -0.78 : -0.14,
           s.cameraMode === 'first-person' ? 0.72 : 1.05
         );
       }
@@ -104,9 +124,7 @@ export function PlayerController() {
       if (e.target !== gl.domElement) return;
       if (s.phase !== 'playing' || s.activePanel || s.isTransitioning) return;
       soundEngine.unlock();
-      if (e.button === 0) {
-        draggingRef.current = true;
-      }
+      if (e.button === 0) draggingRef.current = true;
     };
 
     const onDoubleClick = (e: MouseEvent) => {
@@ -145,23 +163,23 @@ export function PlayerController() {
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
 
-    // Intro cinematic camera orbit around Central Hub
+    // Intro cinematic camera sweeping along Grand Esplanade framing Citadel + Stargate
     if (phase === 'intro' || phase === 'loading') {
       const t = clock.getElapsedTime();
       const targetPos = new THREE.Vector3(
-        Math.sin(t * 0.16) * 34,
-        15 + Math.sin(t * 0.3) * 2.5,
-        Math.cos(t * 0.16) * 34
+        Math.sin(t * 0.16) * 14,
+        7.5 + Math.sin(t * 0.25) * 1.4,
+        54 + Math.cos(t * 0.14) * 6
       );
       camera.position.lerp(targetPos, 0.06);
-      camera.lookAt(0, 3.2, 0);
+      camera.lookAt(0, 12.5, -42);
       return;
     }
 
     if (phase === 'character-select') {
-      const targetPos = new THREE.Vector3(0, 2.2, 6.8);
+      const targetPos = new THREE.Vector3(0, 1.85, 5.2);
       camera.position.lerp(targetPos, 0.1);
-      camera.lookAt(0, 1.15, 0);
+      camera.lookAt(0, 1.0, 0);
       return;
     }
 
@@ -171,10 +189,39 @@ export function PlayerController() {
     const pos = rb.translation();
     const vel = rb.linvel();
 
-    // Ground detection via velocity & height heuristic
-    groundedRef.current = Math.abs(vel.y) < 0.25;
+    // 1. REAL RAPIER RAYCAST GROUND DETECTION (fixes infinite mid-air double-jump!)
+    const footOrigin = { x: pos.x, y: pos.y + 0.15, z: pos.z };
+    const downDir = { x: 0, y: -1, z: 0 };
+    const ray = new rapier.Ray(footOrigin, downDir);
+    const groundHit = world.castRayAndGetNormal(
+      ray,
+      0.15 + GROUND_RAY_LEN,
+      true,
+      undefined,
+      undefined,
+      undefined,
+      rb
+    );
+    const hitWalkable =
+      groundHit !== null && groundHit.normal.y >= MAX_SLOPE_NY && vel.y <= 1.2;
+    groundedRef.current = hitWalkable;
 
-    // Safety respawn if player somehow falls off the island edge
+    // Track landing event strictly when transitioning from airborne -> grounded
+    if (groundedRef.current && !wasGroundedRef.current && vel.y < -3.0) {
+      landAnimTimerRef.current = 0.26;
+      soundEngine.playFootstep(true);
+    }
+    wasGroundedRef.current = groundedRef.current;
+
+    if (groundedRef.current) {
+      coyoteTimerRef.current = COYOTE_TIME;
+    } else {
+      coyoteTimerRef.current = Math.max(0, coyoteTimerRef.current - dt);
+    }
+    if (jumpBufferRef.current > 0) jumpBufferRef.current = Math.max(0, jumpBufferRef.current - dt);
+    if (landAnimTimerRef.current > 0) landAnimTimerRef.current = Math.max(0, landAnimTimerRef.current - dt);
+
+    // Safety respawn if player somehow leaves playable bounds
     if (pos.y < -12) {
       const meta = DISTRICTS[district];
       rb.setTranslation(
@@ -182,12 +229,15 @@ export function PlayerController() {
         true
       );
       rb.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      useGameStore.getState().showToast('Respawned', `Returned to ${meta.name} entry pad`, meta.accentColor);
+      useGameStore
+        .getState()
+        .showToast('Respawned', `Returned to ${meta.name} entry pad`, meta.accentColor);
       return;
     }
 
     let movingNow = false;
     let sprintingNow = false;
+    let nextVy = vel.y;
 
     if (!activePanel && !isTransitioning) {
       const k = keysRef.current;
@@ -197,41 +247,53 @@ export function PlayerController() {
       if (k.KeyS || k.ArrowDown) moveForward -= 1;
       if (k.KeyD || k.ArrowRight) moveRight += 1;
       if (k.KeyA || k.ArrowLeft) moveRight -= 1;
-
-      // Optional Q/E-free gentle camera turn keys [ and ]
       if (k.KeyQ) yawRef.current += 1.65 * dt;
 
       const hasInput = moveForward !== 0 || moveRight !== 0;
       movingNow = hasInput;
       sprintingNow = hasInput && (Boolean(k.ShiftLeft) || Boolean(k.ShiftRight));
 
-      const speed = sprintingNow ? SPRINT_SPEED : MOVE_SPEED;
+      // Frame-rate-independent acceleration / deceleration curve
+      const maxSpeed = sprintingNow ? SPRINT_SPEED : WALK_SPEED;
       const sinY = Math.sin(yawRef.current);
       const cosY = Math.cos(yawRef.current);
-
-      // Camera forward is (sinY, cosY) in XZ; right is (-cosY, sinY)
       const wishX = sinY * moveForward - cosY * moveRight;
       const wishZ = cosY * moveForward + sinY * moveRight;
       const len = Math.hypot(wishX, wishZ);
+      const targetVx = len > 0 ? (wishX / len) * maxSpeed : 0;
+      const targetVz = len > 0 ? (wishZ / len) * maxSpeed : 0;
 
-      const targetVx = len > 0 ? (wishX / len) * speed : 0;
-      const targetVz = len > 0 ? (wishZ / len) * speed : 0;
+      const rate = groundedRef.current
+        ? hasInput
+          ? GROUND_ACCEL
+          : GROUND_DECEL
+        : AIR_CONTROL;
+      const blend = 1 - Math.exp(-rate * dt);
 
-      const smoothedVx = THREE.MathUtils.lerp(vel.x, targetVx, hasInput ? 0.24 : 0.3);
-      const smoothedVz = THREE.MathUtils.lerp(vel.z, targetVz, hasInput ? 0.24 : 0.3);
+      const vx = vel.x + (targetVx - vel.x) * blend;
+      const vz = vel.z + (targetVz - vel.z) * blend;
 
-      rb.setLinvel({ x: smoothedVx, y: vel.y, z: smoothedVz }, true);
+      // Jump execution with Coyote Time + Jump Buffer
+      if (jumpBufferRef.current > 0 && coyoteTimerRef.current > 0) {
+        nextVy = JUMP_SPEED;
+        jumpBufferRef.current = 0;
+        coyoteTimerRef.current = 0;
+        groundedRef.current = false;
+        soundEngine.playFootstep(true);
+      }
+
+      rb.setLinvel({ x: vx, y: nextVy, z: vz }, true);
 
       if (hasInput && len > 0.01) {
-        const targetCharYaw = Math.atan2(-wishX, -wishZ);
+        const targetCharYaw = Math.atan2(wishX, wishZ);
         let diff = targetCharYaw - charYawRef.current;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        charYawRef.current += diff * Math.min(1, dt * 11);
+        charYawRef.current += diff * (1 - Math.exp(-13 * dt));
 
-        if (groundedRef.current) {
+        if (groundedRef.current && Math.hypot(vx, vz) > 1.2) {
           stepTimerRef.current += dt;
-          const interval = sprintingNow ? 0.26 : 0.42;
+          const interval = sprintingNow ? 0.25 : 0.42;
           if (stepTimerRef.current >= interval) {
             stepTimerRef.current = 0;
             soundEngine.playFootstep(sprintingNow);
@@ -239,56 +301,80 @@ export function PlayerController() {
         }
       }
     } else {
-      rb.setLinvel({ x: vel.x * 0.6, y: vel.y, z: vel.z * 0.6 }, true);
+      const stopBlend = 1 - Math.exp(-16 * dt);
+      rb.setLinvel(
+        { x: vel.x * (1 - stopBlend), y: vel.y, z: vel.z * (1 - stopBlend) },
+        true
+      );
+    }
+
+    // 2. Drive real Blender Rigged Humanoid animation state machine from physics velocity!
+    const horizSpeed = Math.hypot(vel.x, vel.z);
+    let nextAnim: AnimState = 'Idle';
+    if (!groundedRef.current) {
+      nextAnim = 'Jump';
+    } else if (landAnimTimerRef.current > 0) {
+      nextAnim = 'Land';
+    } else if (horizSpeed > WALK_SPEED + 1.8) {
+      nextAnim = 'Run';
+    } else if (horizSpeed > 0.6) {
+      nextAnim = 'Walk';
+    }
+    if (nextAnim !== animStateRef.current) {
+      animStateRef.current = nextAnim;
+      setAnimState(nextAnim);
     }
 
     if (visualRef.current) {
       visualRef.current.rotation.y =
-        cameraMode === 'first-person' ? yawRef.current - Math.PI : charYawRef.current;
+        cameraMode === 'first-person' ? yawRef.current : charYawRef.current;
     }
 
-    // Camera positioning (Third-Person with smooth follow vs First-Person)
-    const headY = pos.y + 1.05;
+    // 3. Camera positioning WITH REAL RAPIER COLLISION RAYCAST BOOM!
+    const headY = pos.y + 1.52;
     if (cameraMode === 'first-person') {
       const lookX = Math.sin(yawRef.current) * Math.cos(pitchRef.current);
       const lookY = -Math.sin(pitchRef.current);
       const lookZ = Math.cos(yawRef.current) * Math.cos(pitchRef.current);
-      currentCamPos.current.set(pos.x, headY + 0.15, pos.z);
+      currentCamPos.current.set(pos.x, headY + 0.06, pos.z);
       camera.position.copy(currentCamPos.current);
       currentLookAt.current.set(
         pos.x + lookX * 10,
-        headY + 0.15 + lookY * 10,
+        headY + 0.06 + lookY * 10,
         pos.z + lookZ * 10
       );
       camera.lookAt(currentLookAt.current);
     } else {
-      const dist = 7.6;
-      const horiz = Math.cos(pitchRef.current) * dist;
-      const vert = Math.max(1.2, Math.sin(pitchRef.current) * dist + 2.1);
+      const targetDist = 8.4;
+      const dirX = -Math.sin(yawRef.current) * Math.cos(pitchRef.current);
+      const dirY = Math.max(0.14, Math.sin(pitchRef.current));
+      const dirZ = -Math.cos(yawRef.current) * Math.cos(pitchRef.current);
+      const normLen = Math.hypot(dirX, dirY, dirZ);
+      const boomDir = { x: dirX / normLen, y: dirY / normLen, z: dirZ / normLen };
 
-      let camX = pos.x - Math.sin(yawRef.current) * horiz;
-      let camY = pos.y + vert;
-      let camZ = pos.z - Math.cos(yawRef.current) * horiz;
+      const boomOrigin = { x: pos.x, y: headY, z: pos.z };
+      const camRay = new rapier.Ray(boomOrigin, boomDir);
+      const hit = world.castRay(camRay, targetDist, true, undefined, undefined, undefined, rb);
+      const safeDist = hit ? Math.max(1.4, hit.timeOfImpact - 0.35) : targetDist;
 
-      // Soft camera floor & boundary clamp so camera stays crisp above ground/water
-      camY = Math.max(0.95, camY);
-      const radial = Math.hypot(camX, camZ);
-      if (radial > 46) {
-        const pull = 46 / radial;
-        camX *= pull;
-        camZ *= pull;
-      }
+      // Smoothly pull camera in fast, release smoothly back out
+      const camLerp = safeDist < currentCamDist.current ? 0.35 : 0.14;
+      currentCamDist.current = THREE.MathUtils.lerp(currentCamDist.current, safeDist, camLerp);
+
+      const camX = boomOrigin.x + boomDir.x * currentCamDist.current;
+      const camY = Math.max(0.95, boomOrigin.y + boomDir.y * currentCamDist.current);
+      const camZ = boomOrigin.z + boomDir.z * currentCamDist.current;
 
       const desiredPos = new THREE.Vector3(camX, camY, camZ);
-      currentCamPos.current.lerp(desiredPos, 0.16);
+      currentCamPos.current.lerp(desiredPos, 1 - Math.exp(-16 * dt));
       camera.position.copy(currentCamPos.current);
 
-      const desiredLook = new THREE.Vector3(pos.x, pos.y + 1.25, pos.z);
-      currentLookAt.current.lerp(desiredLook, 0.22);
+      const desiredLook = new THREE.Vector3(pos.x, headY + 0.55, pos.z);
+      currentLookAt.current.lerp(desiredLook, 1 - Math.exp(-20 * dt));
       camera.lookAt(currentLookAt.current);
     }
 
-    // Throttle React store transform updates for smooth 60 FPS gameplay
+    // Throttle React store updates cleanly for 60+ FPS performance
     storeSyncTimerRef.current += dt;
     if (storeSyncTimerRef.current >= 0.05) {
       storeSyncTimerRef.current = 0;
@@ -298,7 +384,6 @@ export function PlayerController() {
     }
   });
 
-  // Hide capsule player when in character-select studio
   if (phase === 'character-select' || phase === 'intro' || phase === 'loading') {
     return null;
   }
@@ -311,16 +396,15 @@ export function PlayerController() {
       position={DISTRICTS[district].spawnPosition}
       enabledRotations={[false, false, false]}
       mass={1}
-      linearDamping={0.4}
-      friction={0.15}
+      linearDamping={0}
+      friction={0}
+      ccd
     >
-      <CapsuleCollider args={[0.52, 0.36]} position={[0, 0.88, 0]} />
-      <group ref={visualRef} position={[0, -0.02, 0]}>
+      <CapsuleCollider args={[CAPSULE_HALF_H, CAPSULE_RADIUS]} position={[0, CAPSULE_HALF_H + CAPSULE_RADIUS, 0]} />
+      <group ref={visualRef} position={[0, 0, 0]}>
         <CharacterAvatar
           character={character}
-          isMoving={isMoving}
-          isSprinting={isSprinting}
-          isGrounded={groundedRef.current}
+          animState={animState}
           visible={cameraMode === 'third-person'}
         />
       </group>

@@ -61,7 +61,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-hub-curiosity',
     district: 'central-hub',
-    position: [-9.5, 1.35, 9.5],
+    position: [-16, 1.35, 14],
     title: 'Fragment 01 · Approach',
     category: 'Mindset',
     lore: 'From V2 "the way I think.ts": curiosity is always on, ideas worth building, details never an afterthought.',
@@ -70,7 +70,7 @@ export const COLLECTIBLES: CollectibleDef[] = [
   {
     id: 'frag-hub-motto',
     district: 'central-hub',
-    position: [11, 1.35, -3.5],
+    position: [17, 1.35, -4],
     title: 'Fragment 02 · Motto',
     category: 'Identity',
     lore: 'Engineer by logic. Creator by instinct. Turning complex technology into simple, useful digital experiences.',

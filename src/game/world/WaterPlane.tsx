@@ -83,17 +83,17 @@ export function WaterPlane({
           varying vec3 vWorldPos;
           void main() {
             float dist = length(vWorldPos.xz);
-            float ring = smoothstep(26.0, 44.0, dist);
+            float ring = smoothstep(46.0, 95.0, dist);
             float foam = smoothstep(0.18, 0.34, abs(vWave));
-            float glint = sin(vWorldPos.x * 0.35 + uTime * 1.8) * cos(vWorldPos.z * 0.3 - uTime * 1.4);
-            glint = smoothstep(0.75, 0.99, glint) * (1.0 - smoothstep(30.0, 150.0, dist));
+            float glint = sin(vWorldPos.x * 0.25 + uTime * 1.6) * cos(vWorldPos.z * 0.22 - uTime * 1.3);
+            glint = smoothstep(0.76, 0.99, glint) * (1.0 - smoothstep(40.0, 220.0, dist));
 
             vec3 col = mix(uShallow, uDeep, ring);
-            col = mix(col, uShimmer, foam * 0.28 + glint * 0.35);
+            col = mix(col, uShimmer, foam * 0.26 + glint * 0.32);
 
             // Subtle horizon distance fade rings
-            float horizonGlow = smoothstep(130.0, 190.0, dist);
-            col = mix(col, uShallow * 0.9, horizonGlow * 0.5);
+            float horizonGlow = smoothstep(200.0, 340.0, dist);
+            col = mix(col, uShallow * 0.72, horizonGlow * 0.45);
 
             gl_FragColor = vec4(col, 0.92);
           }

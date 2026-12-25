@@ -26,3 +26,7 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Blender backups
+*.blend1
+*.blend2

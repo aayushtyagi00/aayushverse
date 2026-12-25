@@ -93,9 +93,10 @@ export function GameHud() {
     MISSIONS.find((m) => !completedMissionIds.includes(m.id)) ?? MISSIONS[MISSIONS.length - 1];
   const activeProg = getMissionProgress(activeMission.id, progressSnapshot);
 
-  // Minimap coordinate mapping (-32..32m -> 0..100%)
-  const mapX = Math.max(8, Math.min(92, 50 + (playerPosition[0] / 34) * 42));
-  const mapZ = Math.max(8, Math.min(92, 50 + (playerPosition[2] / 34) * 42));
+  // Minimap coordinate mapping (Hub valley r=72m; other districts r=34m -> 0..100%)
+  const mapRadius = district === 'central-hub' ? 72 : 34;
+  const mapX = Math.max(8, Math.min(92, 50 + (playerPosition[0] / mapRadius) * 42));
+  const mapZ = Math.max(8, Math.min(92, 50 + (playerPosition[2] / mapRadius) * 42));
   const headingDeg = (-playerYaw * 180) / Math.PI;
 
   const districtCollectibles = COLLECTIBLES.filter(
@@ -195,8 +196,8 @@ export function GameHud() {
                 <div className="absolute inset-2 rounded-full border border-dashed border-white/10" />
                 {/* District collectible dots */}
                 {districtCollectibles.map((c) => {
-                  const cx = Math.max(10, Math.min(90, 50 + (c.position[0] / 34) * 42));
-                  const cz = Math.max(10, Math.min(90, 50 + (c.position[2] / 34) * 42));
+                  const cx = Math.max(10, Math.min(90, 50 + (c.position[0] / mapRadius) * 42));
+                  const cz = Math.max(10, Math.min(90, 50 + (c.position[2] / mapRadius) * 42));
                   return (
                     <span
                       key={c.id}
@@ -209,8 +210,8 @@ export function GameHud() {
                 {district === 'central-hub' &&
                   DISTRICT_LIST.filter((d) => d.portalPositionInHub).map((d) => {
                     const [px, , pz] = d.portalPositionInHub!;
-                    const dx = 50 + (px / 34) * 42;
-                    const dz = 50 + (pz / 34) * 42;
+                    const dx = 50 + (px / mapRadius) * 42;
+                    const dz = 50 + (pz / mapRadius) * 42;
                     return (
                       <span
                         key={d.id}
