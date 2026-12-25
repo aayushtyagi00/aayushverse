@@ -290,7 +290,7 @@ export function AayushverseCanvas() {
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (e) => {
               e.preventDefault();
-              setWebglError('WebGL context lost. Switch to Quick Portfolio mode or reload.');
+              setWebglError('WebGL context lost. Open https://new.aayushtyagi.live/ or reload.');
             });
           }}
         >

@@ -44,13 +44,15 @@ export function GameExperience() {
             fast Quick Portfolio experience.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/portfolio"
+            <a
+              href="https://new.aayushtyagi.live/"
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-2 rounded-xl bg-aether-cyan px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-sky-300"
             >
               <Briefcase className="h-4 w-4" />
-              Open Quick Portfolio
-            </Link>
+              Open Quick Portfolio ↗
+            </a>
             <Link
               href="/resume"
               className="flex items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-semibold text-white hover:border-white/50"

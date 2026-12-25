@@ -612,12 +612,14 @@ export function ModalPanels() {
               >
                 Resume Game
               </button>
-              <Link
-                href="/portfolio"
+              <a
+                href="https://new.aayushtyagi.live/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-aether-lime/50 bg-aether-lime/10 px-4 py-2.5 text-xs font-semibold text-aether-lime hover:bg-aether-lime/20"
               >
-                <Briefcase className="h-3.5 w-3.5" /> Quick Portfolio
-              </Link>
+                <Briefcase className="h-3.5 w-3.5" /> Quick Portfolio ↗
+              </a>
               <Link
                 href="/resume"
                 className="flex items-center justify-center gap-1.5 rounded-lg border border-white/20 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10"

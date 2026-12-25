@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import Link from 'next/link';
 import {
   Camera,
   Compass,
@@ -142,13 +141,15 @@ export function GameHud() {
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <Link
-                href="/portfolio"
+              <a
+                href="https://new.aayushtyagi.live/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hud-pill flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-[10px] font-semibold text-aether-lime transition hover:border-aether-lime/60"
               >
                 <Briefcase className="h-3 w-3" />
-                QUICK PORTFOLIO
-              </Link>
+                QUICK PORTFOLIO ↗
+              </a>
               <button
                 type="button"
                 onClick={() => setActivePanel({ type: 'world-map' })}

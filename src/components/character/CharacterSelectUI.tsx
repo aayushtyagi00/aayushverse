@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { ArrowRight, Check, Rotate3d, FileText } from 'lucide-react';
 import { CHARACTERS } from '@/data/characters';
 import { useGameStore } from '@/stores/gameStore';
@@ -42,13 +41,15 @@ export function CharacterSelectUI() {
           </h2>
         </div>
 
-        <Link
-          href="/portfolio"
+        <a
+          href="https://new.aayushtyagi.live/"
+          target="_blank"
+          rel="noopener noreferrer"
           className="hud-pill flex items-center gap-2 rounded-lg px-4 py-2 font-mono text-[11px] text-slate-200 transition hover:border-aether-cyan/50 hover:text-white"
         >
           <FileText className="h-3.5 w-3.5" />
-          QUICK PORTFOLIO
-        </Link>
+          QUICK PORTFOLIO ↗
+        </a>
       </div>
 
       {/* Bottom Interactive Dock */}

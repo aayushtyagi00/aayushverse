@@ -177,13 +177,15 @@ export function OpeningSequence() {
                     CONTINUE TO HUB
                   </button>
                 )}
-                <Link
-                  href="/portfolio"
+                <a
+                  href="https://new.aayushtyagi.live/"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hud-pill flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-medium text-slate-200 transition hover:border-white/40 hover:text-white"
                 >
                   <FileText className="h-4 w-4" />
-                  QUICK PORTFOLIO
-                </Link>
+                  QUICK PORTFOLIO ↗
+                </a>
               </div>
             )}
           </div>
