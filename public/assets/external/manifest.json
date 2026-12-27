@@ -1,0 +1,59 @@
+{
+  "source": "https://polyhaven.com/",
+  "license": "CC0-1.0",
+  "hdri": [
+    "drakensberg_solitary_mountain_puresky"
+  ],
+  "textures": [
+    "granite_tile",
+    "brushed_concrete_03",
+    "cliff_side",
+    "mossy_rock",
+    "leafy_grass",
+    "metal_plate"
+  ],
+  "models": [
+    {
+      "id": "rock_moss_set_01",
+      "tris": 63127,
+      "meshes": 6,
+      "prims": 6,
+      "sizeMB": 1.85
+    },
+    {
+      "id": "rock_face_01",
+      "tris": 20174,
+      "meshes": 1,
+      "prims": 1,
+      "sizeMB": 2.91
+    },
+    {
+      "id": "fern_02",
+      "tris": 6232,
+      "meshes": 4,
+      "prims": 4,
+      "sizeMB": 1.09
+    },
+    {
+      "id": "shrub_03",
+      "tris": 8287,
+      "meshes": 4,
+      "prims": 4,
+      "sizeMB": 1.55
+    },
+    {
+      "id": "shrub_sorrel_01",
+      "tris": 3319,
+      "meshes": 11,
+      "prims": 11,
+      "sizeMB": 1.13
+    },
+    {
+      "id": "planter_box_01",
+      "tris": 8094,
+      "meshes": 1,
+      "prims": 1,
+      "sizeMB": 2.23
+    }
+  ]
+}

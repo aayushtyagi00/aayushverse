@@ -1,14 +1,24 @@
 # CENTRAL_HUB_ASSET_AUDIT.md — Binary GLB & Scene Telemetry Audit
 
 > **Audited via:** `node scripts/audit-glb.mjs` (direct glTF 2.0 JSON chunk parser on actual files on disk).  
-> **Target Environment:** `https://verse.aayushtyagi.live/` / `http://localhost:3000` (`WORLD 01 — Central Hub`).  
-> **Honest Verdict:** The current `hub_v3_world.glb` proves layout and theme-lock composition, **but fails final AAA-indie production standards** due to unbatched draw calls (870 primitives), 512 px textures stretched over 440 m, 13 untextured procedural materials, flat intersecting leaf quads, and simplified building/cradle silhouettes.
+> **Target Environment:** `https://verse.aayushtyagi.live/` / `https://aayushverse-beta.vercel.app/` / `http://localhost:3000` (`WORLD 01 — Central Hub`).  
+> **Status Update:** The original `hub_v3_world.glb` baseline audit below caught **870 unbatched draw calls** (`5.30 MB`, `92,270` tris). That remediation is now **complete**: legacy `SM_Pav_*`, `HERO_STARGATE_PORTAL`, and `SM_Gate_*` meshes were stripped and replaced by the 3 modular 1K-PBR vertical-slice GLBs, and `hub_v3_world.glb` was material-batch merged down to **`26` draw calls / `3.95 MB` / `62,830` tris**. Legacy `portal_gate_base.glb` has also been deleted.
 
 ---
 
-## 1. Exact Binary Telemetry — All Existing GLBs in `public/assets/`
+## 1. Current Verified On-Disk Telemetry (Post-Batching)
 
-| Metric | `hub_v3_world.glb` | `humanoid_rigged.glb` | `portal_gate_base.glb` (Legacy) |
+| File | Size | Meshes / Draw Calls | Triangles | Materials | Embedded Images |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hub_v3_world.glb` *(batch-merged)* | `3.95 MB` | **`26`** *(down from 870)* | `62,830` | `26` | `14` |
+| `hub_aero_pavilion.glb` *(Slice A)* | `3.42 MB` | **`9`** | `6,708` | `9` | `9` |
+| `hub_stargate_portal.glb` *(Slice B)* | `2.54 MB` | **`7`** | `21,036` | `7` | `7` |
+| `hub_landscape_slice.glb` *(Slice C)* | `3.55 MB` | **`10`** | `8,968` | `10` | `11` |
+| `humanoid_rigged.glb` | `0.21 MB` | `28` | `5,180` | `7` | `0` |
+
+### Original Pre-Batch Baseline (Historical Diagnosis)
+
+| Metric | `hub_v3_world.glb` *(before)* | `humanoid_rigged.glb` | `portal_gate_base.glb` *(deleted)* |
 | --- | ---: | ---: | ---: |
 | **File Size** | `5.30 MB` | `0.21 MB` | `0.11 MB` |
 | **Nodes** | `874` | `42` | `12` |

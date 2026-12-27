@@ -7,7 +7,12 @@ import * as THREE from 'three';
 import type { DistrictId } from '@/types/game';
 import { PORTAL_DISTRICTS } from '@/data/districts';
 import { useGameStore } from '@/stores/gameStore';
-import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
+import { GlbModel, preloadGlb, type Cc0TextureOverride } from '@/game/world/AssetLoader';
+import {
+  InstancedExternalProp,
+  preloadExternalProp,
+  type PropInstance,
+} from '@/game/world/InstancedExternalProps';
 import {
   AmbientParticles,
   DistrictCollectibles,
@@ -21,10 +26,24 @@ const AERO_PAVILION_URL = '/assets/buildings/hub_aero_pavilion.glb';
 const STARGATE_PORTAL_URL = '/assets/portals/hub_stargate_portal.glb';
 const LANDSCAPE_SLICE_URL = '/assets/environments/central-hub/hub_landscape_slice.glb';
 
+// Poly Haven CC0 1K photogrammetry/botanical assets (all local, instanced)
+const ROCK_MOSS_URL = '/assets/external/models/rock_moss_set_01/rock_moss_set_01_1k.gltf';
+const ROCK_FACE_URL = '/assets/external/models/rock_face_01/rock_face_01_1k.gltf';
+const FERN_URL = '/assets/external/models/fern_02/fern_02_1k.gltf';
+const SHRUB_URL = '/assets/external/models/shrub_03/shrub_03_1k.gltf';
+const SORREL_URL = '/assets/external/models/shrub_sorrel_01/shrub_sorrel_01_1k.gltf';
+const PLANTER_URL = '/assets/external/models/planter_box_01/planter_box_01_1k.gltf';
+
 preloadGlb(HUB_V3_URL);
 preloadGlb(AERO_PAVILION_URL);
 preloadGlb(STARGATE_PORTAL_URL);
 preloadGlb(LANDSCAPE_SLICE_URL);
+preloadExternalProp(ROCK_MOSS_URL);
+preloadExternalProp(ROCK_FACE_URL);
+preloadExternalProp(FERN_URL);
+preloadExternalProp(SHRUB_URL);
+preloadExternalProp(SORREL_URL);
+preloadExternalProp(PLANTER_URL);
 
 // Hide legacy v3 Pavilion & Hero Stargate meshes replaced cleanly by Phase 3 modular GLBs
 const REPLACED_V3_PREFIXES = [
@@ -32,6 +51,366 @@ const REPLACED_V3_PREFIXES = [
   'HERO_STARGATE_PORTAL',
   'SM_Gate_',
 ];
+
+// Real Poly Haven CC0 1K PBR Texture Upgrades mapped cleanly onto Central Hub materials
+const HUB_CC0_OVERRIDES: Record<string, Cc0TextureOverride> = {
+  Travertine_Esplanade: {
+    folder: 'granite_tile',
+    repeat: [6, 10],
+    colorTint: '#dde4ea',
+    roughness: 0.62,
+    metalness: 0.08,
+    normalScale: 0.55,
+  },
+  Concrete_Ivory: {
+    folder: 'brushed_concrete_03',
+    repeat: [4, 4],
+    colorTint: '#d8e0e6',
+    roughness: 0.68,
+    metalness: 0.1,
+    normalScale: 0.45,
+  },
+  Alpine_RockMoss: {
+    folder: 'cliff_side',
+    repeat: [10, 6],
+    colorTint: '#8d9b93',
+    roughness: 0.94,
+    metalness: 0.0,
+    normalScale: 0.95,
+  },
+  Rock_Granite: {
+    folder: 'mossy_rock',
+    repeat: [2, 2],
+    colorTint: '#4f5a55',
+    roughness: 0.92,
+    metalness: 0.0,
+    normalScale: 0.85,
+  },
+  Garden_Grass: {
+    folder: 'leafy_grass',
+    repeat: [14, 18],
+    colorTint: '#629650',
+    roughness: 0.92,
+    metalness: 0.0,
+    normalScale: 0.5,
+  },
+  Metal_Titanium: {
+    folder: 'metal_plate',
+    repeat: [3, 3],
+    colorTint: '#d8e2e8',
+    roughness: 0.34,
+    metalness: 0.72,
+    normalScale: 0.25,
+    useDiffuse: false,
+  },
+};
+
+const SLICE_CC0_OVERRIDES: Record<string, Cc0TextureOverride> = {
+  SL_Stone_Paving: {
+    folder: 'granite_tile',
+    repeat: [4, 4],
+    colorTint: '#dde4ea',
+    roughness: 0.58,
+    metalness: 0.08,
+    normalScale: 0.5,
+  },
+  SL_Titanium: {
+    folder: 'metal_plate',
+    repeat: [2, 2],
+    colorTint: '#dde5e8',
+    roughness: 0.34,
+    metalness: 0.68,
+    normalScale: 0.22,
+    useDiffuse: false,
+  },
+};
+
+/**
+ * Phase 4 InstancedMesh scatter of photoreal Poly Haven CC0 cliffs, boulders,
+ * ferns, shrubs, groundcover tufts, and architectural plaza planters.
+ */
+function CentralHubCc0Scenery({ lowQuality }: { lowQuality: boolean }) {
+  const cliffInstances = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-54, -1.5, -36], rotY: 1.4, scale: [5.5, 6.2, 5.0] },
+      { pos: [-55, -1.5, -8], rotY: 1.6, scale: [6.0, 6.8, 5.2] },
+      { pos: [-55, -1.5, 22], rotY: 1.35, scale: [5.2, 5.8, 4.8] },
+      { pos: [-52, -1.5, 50], rotY: 1.1, scale: [5.0, 5.2, 4.8] },
+      { pos: [54, -1.5, -36], rotY: -1.45, scale: [5.5, 6.4, 5.0] },
+      { pos: [55, -1.5, -6], rotY: -1.55, scale: [6.2, 7.0, 5.4] },
+      { pos: [55, -1.5, 24], rotY: -1.3, scale: [5.4, 5.8, 4.8] },
+      { pos: [52, -1.5, 52], rotY: -1.15, scale: [5.0, 5.0, 4.6] },
+      { pos: [-38, -1.5, -72], rotY: 0.35, scale: [7.5, 8.2, 6.5] },
+      { pos: [38, -1.5, -72], rotY: -0.35, scale: [7.5, 8.2, 6.5] },
+    ],
+    []
+  );
+
+  const bouldersA = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-14, -0.15, 22], rotY: 0.5, scale: 1.25 },
+      { pos: [-18, -0.15, 16], rotY: 1.9, scale: 1.05 },
+      { pos: [-31, -0.15, 9], rotY: 2.6, scale: 1.45 },
+      { pos: [-35, -0.1, 24], rotY: 0.9, scale: 1.3 },
+      { pos: [14, -0.15, 14], rotY: 1.2, scale: 1.15 },
+      { pos: [28, -0.15, 2], rotY: 2.1, scale: 1.5 },
+      { pos: [33, -0.15, -14], rotY: 0.4, scale: 1.35 },
+      { pos: [34, -0.1, 34], rotY: 1.7, scale: 1.4 },
+      { pos: [-28, -0.1, -24], rotY: 2.9, scale: 1.65 },
+      { pos: [28, -0.1, -40], rotY: 0.8, scale: 1.55 },
+      { pos: [-36, -0.1, -44], rotY: 1.5, scale: 1.85 },
+      { pos: [38, -0.1, 16], rotY: 2.4, scale: 1.6 },
+    ],
+    []
+  );
+
+  const bouldersB = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-16, -0.1, 32], rotY: 1.1, scale: 0.95 },
+      { pos: [-29, -0.1, 38], rotY: 0.2, scale: 1.15 },
+      { pos: [-40, -0.1, 4], rotY: 2.2, scale: 1.35 },
+      { pos: [15, -0.1, 28], rotY: 1.8, scale: 1.0 },
+      { pos: [26, -0.1, 38], rotY: 0.7, scale: 1.2 },
+      { pos: [35, -0.1, -28], rotY: 2.5, scale: 1.45 },
+      { pos: [-19, -0.1, -34], rotY: 0.6, scale: 1.25 },
+      { pos: [18, -0.1, -44], rotY: 2.8, scale: 1.3 },
+      { pos: [-42, -0.1, -18], rotY: 1.4, scale: 1.65 },
+      { pos: [42, -0.1, 2], rotY: 0.9, scale: 1.5 },
+    ],
+    []
+  );
+
+  const ferns = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-12.5, 0.02, 24], rotY: 0.4, scale: 2.5 },
+      { pos: [-15.2, 0.02, 21.5], rotY: 1.7, scale: 2.2 },
+      { pos: [-17.5, 0.02, 18.2], rotY: 2.9, scale: 2.8 },
+      { pos: [-13.4, 0.02, 10.5], rotY: 0.8, scale: 2.4 },
+      { pos: [-14.2, 0.02, -16], rotY: 1.3, scale: 2.6 },
+      { pos: [-29.5, 0.02, 12], rotY: 2.1, scale: 2.7 },
+      { pos: [-32.5, 0.02, 19], rotY: 0.2, scale: 2.5 },
+      { pos: [-33.0, 0.02, 25], rotY: 1.9, scale: 2.4 },
+      { pos: [12.5, 0.02, 16], rotY: 0.7, scale: 2.4 },
+      { pos: [14.8, 0.02, 12.2], rotY: 2.3, scale: 2.7 },
+      { pos: [13.2, 0.02, 26], rotY: 1.1, scale: 2.5 },
+      { pos: [15.4, 0.02, 30], rotY: 2.8, scale: 2.3 },
+      { pos: [27.5, 0.02, 4.5], rotY: 0.5, scale: 2.6 },
+      { pos: [31.2, 0.02, -6], rotY: 1.8, scale: 2.9 },
+      { pos: [32.0, 0.02, -16], rotY: 2.4, scale: 2.6 },
+      { pos: [29.8, 0.02, 18], rotY: 0.9, scale: 2.5 },
+      { pos: [-15.8, 0.02, 35], rotY: 1.6, scale: 2.2 },
+      { pos: [14.6, 0.02, 39], rotY: 0.3, scale: 2.3 },
+      { pos: [-20.5, 0.02, -26], rotY: 2.0, scale: 2.8 },
+      { pos: [20.5, 0.02, -40], rotY: 1.2, scale: 2.9 },
+      { pos: [-24.5, 0.02, -15], rotY: 2.6, scale: 2.4 },
+      { pos: [25.5, 0.02, 32], rotY: 0.6, scale: 2.5 },
+    ],
+    []
+  );
+
+  const shrubs = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-11.8, 0.0, 32], rotY: 0.4, scale: 4.5 },
+      { pos: [-11.8, 0.0, 19], rotY: 1.9, scale: 5.0 },
+      { pos: [-11.8, 0.0, 6], rotY: 2.7, scale: 4.6 },
+      { pos: [-11.8, 0.0, -24], rotY: 0.9, scale: 5.2 },
+      { pos: [11.8, 0.0, 32], rotY: 1.2, scale: 4.5 },
+      { pos: [11.8, 0.0, 18], rotY: 2.4, scale: 4.8 },
+      { pos: [11.8, 0.0, 6], rotY: 0.6, scale: 5.1 },
+      { pos: [11.8, 0.0, -39], rotY: 1.7, scale: 5.3 },
+      { pos: [-30.0, 0.0, 2], rotY: 2.2, scale: 5.4 },
+      { pos: [-31.5, 0.0, -14], rotY: 0.3, scale: 5.8 },
+      { pos: [30.0, 0.0, 12], rotY: 1.5, scale: 5.5 },
+      { pos: [32.5, 0.0, -24], rotY: 2.9, scale: 5.6 },
+      { pos: [-27.0, 0.0, 42], rotY: 0.8, scale: 4.9 },
+      { pos: [27.0, 0.0, 42], rotY: 2.0, scale: 4.9 },
+      { pos: [-38.0, 0.0, -28], rotY: 1.1, scale: 6.0 },
+      { pos: [38.0, 0.0, -34], rotY: 2.5, scale: 6.0 },
+    ],
+    []
+  );
+
+  const sorrel = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-12.2, 0.02, 28], rotY: 0.5, scale: 14 },
+      { pos: [-13.4, 0.02, 16], rotY: 1.8, scale: 16 },
+      { pos: [-16.2, 0.02, 22], rotY: 2.6, scale: 15 },
+      { pos: [-12.8, 0.02, -10], rotY: 0.9, scale: 16 },
+      { pos: [12.2, 0.02, 28], rotY: 1.3, scale: 14 },
+      { pos: [13.5, 0.02, 12], rotY: 2.1, scale: 15 },
+      { pos: [15.5, 0.02, 22], rotY: 0.4, scale: 16 },
+      { pos: [12.9, 0.02, -4], rotY: 1.7, scale: 14 },
+      { pos: [-28.0, 0.02, 16], rotY: 2.4, scale: 17 },
+      { pos: [28.0, 0.02, 22], rotY: 0.7, scale: 17 },
+      { pos: [-24.0, 0.02, 39], rotY: 1.2, scale: 15 },
+      { pos: [24.0, 0.02, 39], rotY: 2.8, scale: 15 },
+    ],
+    []
+  );
+
+  const planters = useMemo<PropInstance[]>(
+    () => [
+      { pos: [-9.2, 0.08, 40.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [9.2, 0.08, 40.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [-9.2, 0.08, 26.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [9.2, 0.08, 26.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [-9.2, 0.08, 12.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [9.2, 0.08, 12.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [-9.2, 0.08, -2.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [9.2, 0.08, -2.0], rotY: Math.PI / 2, scale: 2.8 },
+      { pos: [10.0, 0.08, -16.5], rotY: 0, scale: 2.6 },
+      { pos: [10.0, 0.08, -27.5], rotY: 0, scale: 2.6 },
+    ],
+    []
+  );
+
+  const planterFoliage = useMemo<PropInstance[]>(
+    () =>
+      planters.flatMap((p, i) => {
+        const alongZ = Math.abs(Math.sin(p.rotY ?? 0)) > 0.5;
+        return [
+          { pos: [p.pos[0], p.pos[1] + 0.86, p.pos[2]], rotY: i * 1.1, scale: 2.15 },
+          {
+            pos: [
+              p.pos[0] + (alongZ ? 0.06 : 0.48),
+              p.pos[1] + 0.84,
+              p.pos[2] + (alongZ ? 0.48 : 0.06),
+            ],
+            rotY: i * 2.3 + 0.8,
+            scale: 1.75,
+          },
+          {
+            pos: [
+              p.pos[0] + (alongZ ? -0.06 : -0.48),
+              p.pos[1] + 0.84,
+              p.pos[2] + (alongZ ? -0.48 : -0.06),
+            ],
+            rotY: i * 1.7 + 1.4,
+            scale: 1.85,
+          },
+        ];
+      }),
+    [planters]
+  );
+
+  const planterShrubs = useMemo<PropInstance[]>(
+    () =>
+      planters.map((p, i) => ({
+        pos: [p.pos[0], p.pos[1] + 0.82, p.pos[2]],
+        rotY: i * 1.4,
+        scale: 3.1,
+      })),
+    [planters]
+  );
+
+  return (
+    <Suspense fallback={null}>
+      <InstancedExternalProp
+        url={ROCK_FACE_URL}
+        instances={cliffInstances}
+        lowQuality={lowQuality}
+        tintHex="#9ea9a4"
+      />
+      <InstancedExternalProp
+        url={ROCK_MOSS_URL}
+        meshName="rock_moss_set_01_rock01"
+        instances={bouldersA}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={ROCK_MOSS_URL}
+        meshName="rock_moss_set_01_rock02"
+        instances={bouldersB}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={FERN_URL}
+        meshName="fern_02_b"
+        instances={[...ferns, ...planterFoliage]}
+        isFoliage
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={SHRUB_URL}
+        meshName="shrub_03_a"
+        instances={[...shrubs, ...planterShrubs]}
+        isFoliage
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={SORREL_URL}
+        meshName="shrub_sorrel_01_b"
+        instances={sorrel}
+        isFoliage
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={PLANTER_URL}
+        instances={planters}
+        lowQuality={lowQuality}
+        tintHex="#f2e4cf"
+      />
+    </Suspense>
+  );
+}
+
+/**
+ * Animated turquoise reflecting water discs seated cleanly inside the 3 Grand Esplanade basins.
+ */
+function EsplanadeReflectingPools() {
+  const matRef = useRef<THREE.ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uTime: { value: 0 },
+    }),
+    []
+  );
+  useFrame((_, delta) => {
+    if (matRef.current) matRef.current.uniforms.uTime.value += Math.min(delta, 0.05);
+  });
+
+  const pools: { z: number; r: number }[] = [
+    { z: 24, r: 5.55 },
+    { z: 0, r: 7.05 },
+    { z: -25, r: 5.55 },
+  ];
+
+  return (
+    <group>
+      {pools.map((p) => (
+        <mesh key={p.z} position={[0, 0.31, p.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[p.r, 48]} />
+          <shaderMaterial
+            ref={p.z === 24 ? matRef : undefined}
+            uniforms={uniforms}
+            vertexShader={`
+              varying vec2 vUv;
+              void main() {
+                vUv = uv * 2.0 - 1.0;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+              }
+            `}
+            fragmentShader={`
+              uniform float uTime;
+              varying vec2 vUv;
+              void main() {
+                float r = length(vUv);
+                float ripple = sin(r * 28.0 - uTime * 2.2) * 0.5 + 0.5;
+                float edge = smoothstep(0.75, 1.0, r);
+                vec3 deep = vec3(0.04, 0.24, 0.34);
+                vec3 shallow = vec3(0.11, 0.48, 0.58);
+                vec3 glint = vec3(0.45, 0.85, 0.90);
+                vec3 col = mix(deep, shallow, r * 0.65 + ripple * 0.22);
+                col = mix(col, glint, pow(ripple, 6.0) * 0.28 + edge * 0.14);
+                gl_FragColor = vec4(col, 1.0);
+              }
+            `}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
 
 /**
  * Custom animated GLSL swirling plasma iris overlaid directly inside
@@ -222,44 +601,54 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
         <CuboidCollider args={[58, 10, 1.0]} position={[0, 5, 76]} />
       </RigidBody>
 
-      {/* Base Valley, Citadel, Esplanade, Pools, Mountains & Skyline (legacy Pav/Gate hidden) */}
+      {/* Base Valley, Citadel, Esplanade, Pools, Mountains & Skyline + CC0 1K PBR upgrades */}
       <Suspense fallback={null}>
         <GlbModel
           url={HUB_V3_URL}
           lowQuality={lowQuality}
           hidePrefixes={REPLACED_V3_PREFIXES}
+          cc0Overrides={HUB_CC0_OVERRIDES}
         />
       </Suspense>
 
-      {/* Phase 3 Slice A: Horizon Research Pavilion (9 draw calls, 1K PBR, interior lights!) */}
+      {/* Phase 3 Slice A: Horizon Research Pavilion + CC0 paving/metal maps */}
       <Suspense fallback={null}>
         <GlbModel
           url={AERO_PAVILION_URL}
           position={[19.5, 0.0, -22.0]}
           rotation={[0, -Math.PI / 2, 0]}
           lowQuality={lowQuality}
+          cc0Overrides={SLICE_CC0_OVERRIDES}
         />
       </Suspense>
 
-      {/* Phase 3 Slice B: Meridian Stargate Portal (7 draw calls, 1K PBR, curved cradles!) */}
+      {/* Phase 3 Slice B: Meridian Stargate Portal + CC0 paving/metal maps */}
       <Suspense fallback={null}>
         <GlbModel
           url={STARGATE_PORTAL_URL}
           position={[-23.5, 0.0, -4.0]}
           rotation={[0, -0.42, 0]}
           lowQuality={lowQuality}
+          cc0Overrides={SLICE_CC0_OVERRIDES}
         />
       </Suspense>
 
-      {/* Phase 3 Slice C: Botanical Riverfront Garden Slice (10 draw calls, cambered 1K leaf sprigs!) */}
+      {/* Phase 3 Slice C: Botanical Riverfront Garden Slice */}
       <Suspense fallback={null}>
         <GlbModel
           url={LANDSCAPE_SLICE_URL}
           position={[-38.5, 0.25, 16.0]}
           rotation={[0, 0.32, 0]}
           lowQuality={lowQuality}
+          cc0Overrides={SLICE_CC0_OVERRIDES}
         />
       </Suspense>
+
+      {/* Phase 4: Instanced photoreal Poly Haven CC0 cliffs, boulders, ferns, shrubs & planters */}
+      <CentralHubCc0Scenery lowQuality={lowQuality} />
+
+      {/* Animated turquoise reflecting pools inside Grand Esplanade basins */}
+      <EsplanadeReflectingPools />
 
       {/* Interactive World Map Kiosk along the Grand Esplanade */}
       <InteractiveTerminal

@@ -1,7 +1,7 @@
 # CENTRAL_HUB_VISUAL_BENCHMARK.md — Phase 3 Vertical Slice Report
 
-> **Status:** LIVE & VERIFIED on `http://localhost:3000` (`0` console errors, `0` failed requests across 29/29 HTTP 200 OK).  
-> **Scope Rule Honored:** Only the Central Hub vertical slice (3 modular 1K-PBR hero GLBs) was upgraded. Worlds 02–06, Quick Portfolio (`/portfolio`), printable Resume (`/resume`), HUD, minimap, missions, and Character Selection are all preserved.
+> **Status:** LIVE & VERIFIED (`0` console errors, `40/40` HTTP `200 OK` across all 10 GLBs + 4 certificate JPGs on production commit `0014631`).  
+> **Scope Notes:** Central Hub vertical slice (3 modular 1K-PBR hero GLBs) + batch-merged `hub_v3_world.glb` are live on `https://aayushverse-beta.vercel.app/`. Quick Portfolio now opens `https://new.aayushtyagi.live/` in a new tab (internal `/portfolio` route removed + redirected in `next.config.mjs`). Printable Resume (`/resume`), HUD, minimap, missions, and Character Selection are all preserved.
 
 ---
 
@@ -9,10 +9,10 @@
 
 | Asset / View | Source File | Draw Calls | Triangles | Preview Status |
 | --- | --- | ---: | ---: | --- |
-| **A. Horizon Research Pavilion** (`hub_aero_pavilion.glb`) | `blender/source/hub_vertical_slice.blend` | **9** | `6,708` | Rendered (`slice_A_building.png`) & live in localhost |
-| **B. Meridian Stargate Portal** (`hub_stargate_portal.glb`) | `blender/source/hub_vertical_slice.blend` | **7** | `21,036` | Rendered (`slice_B_portal.png`) & live in localhost |
-| **C. Botanical Riverfront Slice** (`hub_landscape_slice.glb`) | `blender/source/hub_vertical_slice.blend` | **10** | `8,968` | Rendered (`slice_C_landscape.png`) & live in localhost |
-| **D. Base Valley + Citadel** (`hub_v3_world.glb`) | `blender/source/central_hub_v3_master.blend` | `870` (legacy unbatched) | `92,270` | Integrated with legacy Pav/Gate hidden via `hidePrefixes` |
+| **A. Horizon Research Pavilion** (`hub_aero_pavilion.glb`) | `blender/source/hub_vertical_slice.blend` | **9** | `6,708` | Rendered (`slice_A_building.png`) & live in app |
+| **B. Meridian Stargate Portal** (`hub_stargate_portal.glb`) | `blender/source/hub_vertical_slice.blend` | **7** | `21,036` | Rendered (`slice_B_portal.png`) & live in app |
+| **C. Botanical Riverfront Slice** (`hub_landscape_slice.glb`) | `blender/source/hub_vertical_slice.blend` | **10** | `8,968` | Rendered (`slice_C_landscape.png`) & live in app |
+| **D. Base Valley + Citadel** (`hub_v3_world.glb`, *batch-merged*) | `blender/source/central_hub_v3_master.blend` | **26** *(down from 870)* | `62,830` | Legacy Pav/Gate removed & batch-merged (`3.95 MB`) |
 | **E. Rigged Humanoid** (`humanoid_rigged.glb`) | `blender/source/aayush_humanoid_rig.blend` | `28` | `5,180` | Retained intact (`13` bones, `5` baked animation clips) |
 
 ---
@@ -43,7 +43,7 @@
 
 ## 4. Performance Notes (RTX 5050 8 GB / i7-14700HX / 16 GB RAM)
 - Automated browser sandbox restricts direct `window` JS evaluation, so live `window.__AAYUSHVERSE_PERF` values (`fps`, `calls`, `triangles`, `geometries`, `textures`) could not be read automatically. Run **`window.__AAYUSHVERSE_PERF`** inside Chrome DevTools Console on `http://localhost:3000` to capture exact hardware FPS.
-- **Next Optimization Win (after visual approval):** Batch-merge the remaining legacy `hub_v3_world.glb` meshes (`870` primitives → ~`18` draw calls) and convert hero textures to KTX2/WebP when rolling out the approved vertical slice across Worlds 02–06.
+- **Completed Optimization:** Batch-merged `hub_v3_world.glb` (`870` primitives → **`26` draw calls**, `5.30 MB` → **`3.95 MB`**) and rolled out material-batched 1K-PBR GLBs across `WORLD 02`–`WORLD 06`. Remaining optional upgrade: convert PNG textures to KTX2/WebP for even faster cold-load bandwidth.
 
 ---
 

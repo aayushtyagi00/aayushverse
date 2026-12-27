@@ -37,5 +37,24 @@ All PNG textures (`v3_esplanade_*`, `v3_titanium_*`, `v3_gold_*`, `v3_mountain_*
 - **Audio (`src/game/audio/soundEngine.ts`):** 100% real-time procedural Web Audio API synthesis (ambient pad, filtered breeze, footsteps, chimes) — zero copyrighted commercial music or external MP3s.
 - **Typography (`next/font/google`):** `Space Grotesk` and `JetBrains Mono` (SIL Open Font License 1.1).
 
-## 5. External Open-Source Assets Policy
-- No third-party CC0/Sketchfab/Mixamo meshes are bundled right now. If adding any external character or botanical scan in future phases, log the exact creator name, URL, license (`CC0` / `CC-BY`), and attribution here before committing.
+## 5. External CC0 Public-Domain Assets (Poly Haven — `public/assets/external/`)
+
+All external assets below were sourced directly from [Poly Haven](https://polyhaven.com/) under the **CC0 1.0 Universal (Public Domain)** license (`https://polyhaven.com/license`) — free for personal and commercial use with zero copyright restrictions. Attribution is provided below voluntarily for full transparency. Full technical metadata and rejected high-poly candidates live in [ASSET_CATALOG.md](ASSET_CATALOG.md).
+
+| Asset ID | Type | Author(s) | Source URL | License |
+| --- | --- | --- | --- | --- |
+| `drakensberg_solitary_mountain_puresky` | 1K HDRI | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/drakensberg_solitary_mountain_puresky | CC0 1.0 |
+| `rock_moss_set_01` | 1K glTF model | Kless Gyzen | https://polyhaven.com/a/rock_moss_set_01 | CC0 1.0 |
+| `rock_face_01` | 1K glTF model | Dario Barresi | https://polyhaven.com/a/rock_face_01 | CC0 1.0 |
+| `fern_02` | 1K glTF model | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fern_02 | CC0 1.0 |
+| `shrub_03` | 1K glTF model | Rico Cilliers | https://polyhaven.com/a/shrub_03 | CC0 1.0 |
+| `shrub_sorrel_01` | 1K glTF model | Rico Cilliers | https://polyhaven.com/a/shrub_sorrel_01 | CC0 1.0 |
+| `planter_box_01` | 1K glTF model | James Ray Cock | https://polyhaven.com/a/planter_box_01 | CC0 1.0 |
+| `granite_tile` | 1K PBR JPG | Charlotte Baglioni | https://polyhaven.com/a/granite_tile | CC0 1.0 |
+| `brushed_concrete_03` | 1K PBR JPG | Amal Kumar | https://polyhaven.com/a/brushed_concrete_03 | CC0 1.0 |
+| `cliff_side` | 1K PBR JPG | James Ray Cock, Jenelle van Heerden, Dario Barresi | https://polyhaven.com/a/cliff_side | CC0 1.0 |
+| `mossy_rock` | 1K PBR JPG | Rob Tuytel | https://polyhaven.com/a/mossy_rock | CC0 1.0 |
+| `leafy_grass` | 1K PBR JPG | Charlotte Baglioni | https://polyhaven.com/a/leafy_grass | CC0 1.0 |
+| `metal_plate` | 1K PBR JPG | Rob Tuytel | https://polyhaven.com/a/metal_plate | CC0 1.0 |
+
+*(No Sketchfab, editorial-only, or unlicensed commercial game assets are used.)*

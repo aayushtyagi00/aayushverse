@@ -4,6 +4,17 @@ import React, { useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
+export interface Cc0TextureOverride {
+  /** Folder name under /assets/external/textures/<folder>/ */
+  folder: string;
+  repeat: [number, number];
+  colorTint?: string;
+  roughness?: number;
+  metalness?: number;
+  normalScale?: number;
+  useDiffuse?: boolean;
+}
+
 interface GlbModelProps {
   url: string;
   castShadow?: boolean;
@@ -13,12 +24,45 @@ interface GlbModelProps {
   rotation?: [number, number, number];
   lowQuality?: boolean;
   hidePrefixes?: string[];
+  /** Optional map of material name substring -> Poly Haven 1K CC0 PBR set */
+  cc0Overrides?: Record<string, Cc0TextureOverride>;
+}
+
+const pbrTextureCache = new Map<
+  string,
+  { map?: THREE.Texture; normalMap: THREE.Texture; roughnessMap: THREE.Texture }
+>();
+const textureLoader = new THREE.TextureLoader();
+
+function loadCc0PbrTextures(folder: string, repeat: [number, number], useDiffuse = true) {
+  const key = `${folder}:${repeat[0]}x${repeat[1]}:${useDiffuse ? 1 : 0}`;
+  const cached = pbrTextureCache.get(key);
+  if (cached) return cached;
+
+  const base = `/assets/external/textures/${folder}`;
+  const configure = (tex: THREE.Texture, isColor: boolean) => {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeat[0], repeat[1]);
+    tex.anisotropy = 4;
+    tex.flipY = false; // matches glTF UV convention
+    tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  };
+
+  const entry = {
+    map: useDiffuse ? configure(textureLoader.load(`${base}/diffuse.jpg`), true) : undefined,
+    normalMap: configure(textureLoader.load(`${base}/normal.jpg`), false),
+    roughnessMap: configure(textureLoader.load(`${base}/roughness.jpg`), false),
+  };
+  pbrTextureCache.set(key, entry);
+  return entry;
 }
 
 /**
  * Reusable GLB loader wrapper for Blender-authored PBR assets.
- * Supports selective prefix hiding so modular hero GLBs cleanly replace
- * legacy sub-objects without duplicating geometry or draw calls.
+ * Supports selective prefix hiding and live Poly Haven 1K CC0 PBR texture upgrades.
  */
 export function GlbModel({
   url,
@@ -29,6 +73,7 @@ export function GlbModel({
   rotation = [0, 0, 0],
   lowQuality = false,
   hidePrefixes,
+  cc0Overrides,
 }: GlbModelProps) {
   const { scene } = useGLTF(url);
 
@@ -61,7 +106,8 @@ export function GlbModel({
           nameLow.includes('goldlight') ||
           nameLow.includes('tealglow');
 
-        mesh.castShadow = !lowQuality && castShadow && !isGlass && !isWater && !isSky && !isEmissiveNode;
+        mesh.castShadow =
+          !lowQuality && castShadow && !isGlass && !isWater && !isSky && !isEmissiveNode;
         mesh.receiveShadow = !lowQuality && receiveShadow && !isSky && !isEmissiveNode;
 
         if (mesh.material) {
@@ -69,6 +115,27 @@ export function GlbModel({
           mats.forEach((m) => {
             const mat = m as THREE.MeshStandardMaterial;
             const matName = mat.name || '';
+
+            // Apply optional Poly Haven CC0 1K PBR upgrade maps
+            if (cc0Overrides && !isLeafCard && !isGlass && !isWater && !isEmissiveNode && !matName.includes('Rock_Granite')) {
+              for (const [matchKey, ov] of Object.entries(cc0Overrides)) {
+                if (matName.includes(matchKey) || mesh.name.includes(matchKey)) {
+                  const set = loadCc0PbrTextures(ov.folder, ov.repeat, ov.useDiffuse ?? true);
+                  if (set.map) mat.map = set.map;
+                  mat.normalMap = set.normalMap;
+                  mat.roughnessMap = set.roughnessMap;
+                  const ns = ov.normalScale ?? 0.65;
+                  mat.normalScale.set(ns, ns);
+                  if (ov.colorTint) mat.color.set(ov.colorTint);
+                  else if (set.map) mat.color.set('#ffffff');
+                  if (ov.roughness !== undefined) mat.roughness = ov.roughness;
+                  if (ov.metalness !== undefined) mat.metalness = ov.metalness;
+                  mat.needsUpdate = true;
+                  break;
+                }
+              }
+            }
+
             if (isLeafCard || matName.includes('LeafSprig')) {
               mat.alphaTest = 0.42;
               mat.transparent = false;
@@ -78,14 +145,27 @@ export function GlbModel({
             } else if (
               nameLow.includes('hedge') ||
               nameLow.includes('shrub') ||
-              nameLow.includes('pav_foliage')
+              nameLow.includes('broadleaf') ||
+              nameLow.includes('pav_foliage') ||
+              matName.includes('Foliage_')
             ) {
-              mat.color.set('#2b522c');
+              mat.color.set(matName.includes('Broadleaf') ? '#2d5730' : '#2b522c');
               mat.roughness = 0.86;
               mat.metalness = 0.0;
               mat.needsUpdate = true;
             } else if (nameLow.includes('gardenlawn') || matName.includes('Garden_Grass')) {
-              mat.color.set('#274a28');
+              if (!cc0Overrides?.['Garden_Grass']) {
+                mat.color.set('#274a28');
+              }
+              mat.roughness = 0.92;
+              mat.metalness = 0.0;
+              mat.needsUpdate = true;
+            } else if (matName.includes('Rock_Granite')) {
+              // hub_v3_world MAT_Rock_Granite lacks valid UVs (texCoord: -1); drop maps & tint rich mossy granite
+              mat.map = null;
+              mat.normalMap = null;
+              mat.roughnessMap = null;
+              mat.color.set('#485450');
               mat.roughness = 0.92;
               mat.metalness = 0.0;
               mat.needsUpdate = true;
@@ -125,7 +205,6 @@ export function GlbModel({
               mat.metalness = 0.58;
               mat.needsUpdate = true;
             } else if (matName === 'D_Titanium' || matName === 'D_TitaniumArch') {
-              // Tame grazing-angle metallic moire shimmer on curved trims
               mat.roughness = Math.max(mat.roughness || 0.35, 0.36);
               mat.metalness = Math.min(mat.metalness || 0.65, 0.58);
               if (mat.normalMap && mat.normalScale) {
@@ -133,8 +212,22 @@ export function GlbModel({
               }
               mat.needsUpdate = true;
             } else if (isWater || matName.includes('Water_') || matName.includes('D_Water')) {
-              mat.roughness = 0.05;
-              mat.metalness = 0.22;
+              const phys = mat as THREE.MeshPhysicalMaterial;
+              if (matName.includes('Water_Turquoise') || matName.includes('Water_River')) {
+                phys.map = null;
+                phys.color.set('#0c5468');
+                phys.emissive.set('#062c38');
+                phys.emissiveIntensity = 0.28;
+                phys.roughness = 0.22;
+                phys.metalness = 0.16;
+                phys.envMapIntensity = 0.38;
+                if ('clearcoat' in phys) {
+                  phys.clearcoat = 0;
+                }
+              } else {
+                mat.roughness = 0.08;
+                mat.metalness = 0.24;
+              }
               mat.needsUpdate = true;
             }
             if (
@@ -159,7 +252,7 @@ export function GlbModel({
       }
     });
     return root;
-  }, [scene, castShadow, receiveShadow, lowQuality, hidePrefixes]);
+  }, [scene, castShadow, receiveShadow, lowQuality, hidePrefixes, cc0Overrides]);
 
   return <primitive object={cloned} position={position} rotation={rotation} scale={scale} />;
 }

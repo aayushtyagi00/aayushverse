@@ -154,6 +154,16 @@ function CharacterSelectStudio() {
   );
 }
 
+function HubRealHdriIBL() {
+  return (
+    <Environment
+      files="/assets/external/hdri/drakensberg_solitary_mountain_puresky_1k.hdr"
+      environmentIntensity={0.86}
+      background={false}
+    />
+  );
+}
+
 function ActiveDistrictWorld() {
   const district = useGameStore((s) => s.district);
   const graphics = useSettingsStore((s) => s.graphics);
@@ -174,7 +184,13 @@ function ActiveDistrictWorld() {
       <color attach="background" args={[meta.skyTop]} />
       <fog attach="fog" args={[meta.fogColor, meta.fogNear, meta.fogFar]} />
       <SkyDome topColor={meta.skyTop} horizonColor={meta.skyHorizon} />
-      <ProceduralWorldIBL intensity={iblIntensity} />
+      {isHubDaylight ? (
+        <Suspense fallback={<ProceduralWorldIBL intensity={iblIntensity} />}>
+          <HubRealHdriIBL />
+        </Suspense>
+      ) : (
+        <ProceduralWorldIBL intensity={iblIntensity} />
+      )}
 
       <hemisphereLight
         args={[
