@@ -25,6 +25,8 @@ const HUB_V3_URL = '/assets/environments/central-hub/hub_v3_world.glb';
 const AERO_PAVILION_URL = '/assets/buildings/hub_aero_pavilion.glb';
 const STARGATE_PORTAL_URL = '/assets/portals/hub_stargate_portal.glb';
 const LANDSCAPE_SLICE_URL = '/assets/environments/central-hub/hub_landscape_slice.glb';
+const ALPINE_MOUNTAINS_URL = '/assets/environments/central-hub/hub_alpine_mountains.glb';
+const SKYLINE_URL = '/assets/environments/central-hub/hub_skyline_civilization.glb';
 
 // Poly Haven CC0 1K photogrammetry/botanical assets (all local, instanced)
 const ROCK_MOSS_URL = '/assets/external/models/rock_moss_set_01/rock_moss_set_01_1k.gltf';
@@ -34,11 +36,15 @@ const SHRUB_URL = '/assets/external/models/shrub_03/shrub_03_1k.gltf';
 const SORREL_URL = '/assets/external/models/shrub_sorrel_01/shrub_sorrel_01_1k.gltf';
 const PLANTER_URL = '/assets/external/models/planter_box_01/planter_box_01_1k.gltf';
 const HERO_TREE_URL = '/assets/external/models/hero_broadleaf_tree.glb';
+const PINE_TREE_URL = '/assets/external/models/hero_pine_tree.glb';
+const FLOWERING_TREE_URL = '/assets/external/models/hero_flowering_tree.glb';
 
 preloadGlb(HUB_V3_URL);
 preloadGlb(AERO_PAVILION_URL);
 preloadGlb(STARGATE_PORTAL_URL);
 preloadGlb(LANDSCAPE_SLICE_URL);
+preloadGlb(ALPINE_MOUNTAINS_URL);
+preloadGlb(SKYLINE_URL);
 preloadExternalProp(ROCK_MOSS_URL);
 preloadExternalProp(ROCK_FACE_URL);
 preloadExternalProp(FERN_URL);
@@ -46,14 +52,17 @@ preloadExternalProp(SHRUB_URL);
 preloadExternalProp(SORREL_URL);
 preloadExternalProp(PLANTER_URL);
 preloadExternalProp(HERO_TREE_URL);
+preloadExternalProp(PINE_TREE_URL);
+preloadExternalProp(FLOWERING_TREE_URL);
 
-// Hide legacy v3 Pavilion, Hero Stargate, and stylized old trees (replaced by Blender photoreal tree!)
+// Hide legacy v3 Pavilion, Hero Stargate, old stylized trees, and old lumpy mountains
 const REPLACED_V3_PREFIXES = [
   'SM_Pav_',
   'HERO_STARGATE_PORTAL',
   'SM_Gate_',
   'HUB_BATCH_MAT_Bark_Realistic',
   'HUB_BATCH_MAT_LeafSprig_Cutout',
+  'HUB_BATCH_MAT_Alpine_RockMoss',
 ];
 
 const REPLACED_SLICE_PREFIXES = [
@@ -338,9 +347,73 @@ function CentralHubCc0Scenery({ lowQuality }: { lowQuality: boolean }) {
     []
   );
 
+  const pineTrees = useMemo<PropInstance[]>(
+    () => [
+      // Mid/Far alpine conifer forest belt flanking East & West ridges and behind Citadel flanks
+      { pos: [-46, -0.1, -56], rotY: 0.3, scale: 1.35 },
+      { pos: [-52, 0.2, -38], rotY: 1.7, scale: 1.45 },
+      { pos: [-50, 0.0, -18], rotY: 2.5, scale: 1.25 },
+      { pos: [-52, 0.1, 4], rotY: 0.8, scale: 1.4 },
+      { pos: [-48, 0.0, 26], rotY: 1.9, scale: 1.28 },
+      { pos: [-46, 0.0, 48], rotY: 0.4, scale: 1.38 },
+      { pos: [-64, 2.2, -46], rotY: 2.1, scale: 1.65 },
+      { pos: [-66, 2.6, -22], rotY: 0.9, scale: 1.7 },
+      { pos: [-64, 2.1, 6], rotY: 1.4, scale: 1.55 },
+      { pos: [-62, 1.8, 34], rotY: 2.8, scale: 1.6 },
+      { pos: [-78, 5.5, -58], rotY: 0.6, scale: 1.9 },
+      { pos: [-80, 6.0, -14], rotY: 2.2, scale: 1.85 },
+      { pos: [-76, 5.2, 22], rotY: 1.2, scale: 1.8 },
+      { pos: [-34, -0.1, -64], rotY: 1.6, scale: 1.3 },
+      { pos: [-44, 0.2, -74], rotY: 0.2, scale: 1.55 },
+      { pos: [-58, 1.8, -82], rotY: 2.4, scale: 1.75 },
+      { pos: [-26, -0.2, 58], rotY: 1.1, scale: 1.25 },
+      { pos: [-42, 0.0, 64], rotY: 2.6, scale: 1.45 },
+
+      { pos: [46, -0.1, -56], rotY: 0.9, scale: 1.38 },
+      { pos: [52, 0.2, -38], rotY: 2.2, scale: 1.48 },
+      { pos: [50, 0.0, -18], rotY: 0.5, scale: 1.28 },
+      { pos: [52, 0.1, 4], rotY: 1.6, scale: 1.42 },
+      { pos: [48, 0.0, 26], rotY: 2.8, scale: 1.32 },
+      { pos: [46, 0.0, 48], rotY: 1.1, scale: 1.4 },
+      { pos: [64, 2.2, -46], rotY: 0.4, scale: 1.65 },
+      { pos: [66, 2.6, -22], rotY: 1.9, scale: 1.72 },
+      { pos: [64, 2.1, 6], rotY: 2.7, scale: 1.58 },
+      { pos: [62, 1.8, 34], rotY: 0.7, scale: 1.62 },
+      { pos: [78, 5.5, -58], rotY: 2.0, scale: 1.9 },
+      { pos: [80, 6.0, -14], rotY: 0.8, scale: 1.85 },
+      { pos: [76, 5.2, 22], rotY: 2.3, scale: 1.8 },
+      { pos: [34, -0.1, -64], rotY: 0.3, scale: 1.32 },
+      { pos: [44, 0.2, -74], rotY: 1.8, scale: 1.55 },
+      { pos: [58, 1.8, -82], rotY: 0.9, scale: 1.75 },
+      { pos: [26, -0.2, 58], rotY: 2.4, scale: 1.28 },
+      { pos: [42, 0.0, 64], rotY: 0.5, scale: 1.48 },
+    ],
+    []
+  );
+
+  const floweringTrees = useMemo<PropInstance[]>(
+    () => [
+      // Ivory / Warm-Gold blossom accents framing promenade edges, Pavilion & Stargate gardens
+      { pos: [-14.2, -0.05, 32], rotY: 0.6, scale: 0.96 },
+      { pos: [-14.5, -0.05, -18], rotY: 1.8, scale: 1.05 },
+      { pos: [-26.5, -0.05, -16], rotY: 2.5, scale: 0.98 },
+      { pos: [-29.0, -0.05, 34], rotY: 0.9, scale: 1.02 },
+      { pos: [-16.0, -0.05, -44], rotY: 1.2, scale: 1.1 },
+      { pos: [-25.0, -0.05, 48], rotY: 2.7, scale: 0.95 },
+
+      { pos: [14.2, -0.05, 30], rotY: 1.4, scale: 0.98 },
+      { pos: [14.5, -0.05, -36], rotY: 0.3, scale: 1.06 },
+      { pos: [28.0, -0.05, -6], rotY: 2.1, scale: 1.02 },
+      { pos: [28.5, -0.05, 30], rotY: 1.0, scale: 0.96 },
+      { pos: [16.5, -0.05, -46], rotY: 2.8, scale: 1.08 },
+      { pos: [24.0, -0.05, 48], rotY: 0.7, scale: 0.95 },
+    ],
+    []
+  );
+
   return (
     <Suspense fallback={null}>
-      {/* Photoreal Poly Haven island_tree_02 (decimated 96% in Blender 5.3.1 -> 3 draw calls total!) */}
+      {/* Photoreal Poly Haven island_tree_02 (decimated 96% in Blender 5.3.1 -> 3 draw calls!) */}
       <InstancedExternalProp
         url={HERO_TREE_URL}
         meshName="Tree_Bark"
@@ -357,6 +430,34 @@ function CentralHubCc0Scenery({ lowQuality }: { lowQuality: boolean }) {
         url={HERO_TREE_URL}
         meshName="Tree_Leaves"
         instances={heroTrees}
+        isFoliage
+        lowQuality={lowQuality}
+      />
+      {/* Phase 5 Tall Alpine Pine / Cedar Forest Belt (36 instances -> 2 draw calls!) */}
+      <InstancedExternalProp
+        url={PINE_TREE_URL}
+        meshName="Pine_Bark"
+        instances={pineTrees}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={PINE_TREE_URL}
+        meshName="Pine_Needles"
+        instances={pineTrees}
+        isFoliage
+        lowQuality={lowQuality}
+      />
+      {/* Phase 5 Ornamental Ivory/Warm-Gold Flowering Trees (12 instances -> 2 draw calls!) */}
+      <InstancedExternalProp
+        url={FLOWERING_TREE_URL}
+        meshName="Blossom_Bark"
+        instances={floweringTrees}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={FLOWERING_TREE_URL}
+        meshName="Blossom_Canopy"
+        instances={floweringTrees}
         isFoliage
         lowQuality={lowQuality}
       />
@@ -700,7 +801,27 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
         />
       </Suspense>
 
-      {/* Phase 4: Instanced photoreal Poly Haven CC0 cliffs, boulders, ferns, shrubs & planters */}
+      {/* Phase 5: Sculpted 680m Alpine Mountain Range (1 draw call, snow-dusted peaks & forested slopes!) */}
+      <Suspense fallback={null}>
+        <GlbModel
+          url={ALPINE_MOUNTAINS_URL}
+          castShadow={false}
+          receiveShadow
+          lowQuality={lowQuality}
+        />
+      </Suspense>
+
+      {/* Phase 5: Futuristic Civilization Skyline & Smooth Curved Elevated Skywalks (6 draw calls!) */}
+      <Suspense fallback={null}>
+        <GlbModel
+          url={SKYLINE_URL}
+          castShadow={false}
+          receiveShadow
+          lowQuality={lowQuality}
+        />
+      </Suspense>
+
+      {/* Phase 4 & 5: Instanced photoreal trees, alpine pines, flowering accents, cliffs, boulders, ferns & planters */}
       <CentralHubCc0Scenery lowQuality={lowQuality} />
 
       {/* Animated turquoise reflecting pools inside Grand Esplanade basins */}

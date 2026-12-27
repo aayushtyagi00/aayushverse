@@ -296,7 +296,7 @@ export function AayushverseCanvas() {
         <Canvas
           shadows={graphics !== 'low' ? 'percentage' : false}
           dpr={dpr}
-          camera={{ fov: 54, near: 0.2, far: 820, position: [0, 8, 56] }}
+          camera={{ fov: 54, near: 0.2, far: 980, position: [0, 8, 56] }}
           gl={{
             antialias: graphics !== 'low',
             powerPreference: 'high-performance',

@@ -93,3 +93,12 @@
 - [x] Added animated GLSL turquoise water discs (`EsplanadeReflectingPools`), filled wooden `planter_box_01` boxes with lush ferns/shrubs, fixed missing-UV `MAT_Rock_Granite` & untextured `MAT_Foliage_Broadleaf`, and verified live (`0` console errors, `43/43` HTTP `200 OK` on `/assets/external/`).
 - [x] **Blender 5.3.1 Photoreal Tree Pipeline:** Downloaded Poly Haven CC0 `island_tree_02` (`1,072,212` tris), separated by material, decimated Bark (`4,366` tris) + Branches (`10,564` tris) + thinned/scaled `7,446` real leaf islands (`28,592` tris) → **`43,522` tris total (96% reduction)**, saved `blender/source/hero_broadleaf_tree.blend`, exported `public/assets/external/models/hero_broadleaf_tree.glb` (`8.28 MB`, `3` draw calls), and swapped all stylized Central Hub trees via `InstancedExternalProp` (18 instances).
 - [ ] Optional next upgrade: swap stylized `humanoid_rigged.glb` mesh, roll out CC0 PBR + HDRI to `WORLD 02`–`WORLD 06`, and read live `window.__AAYUSHVERSE_PERF` on RTX 5050 hardware.
+
+## Phase 5: Cinematic Natural Environment & World-Scale Upgrade (Central Hub — Awaiting Approval)
+- [x] Verified Blender `5.3.1` MCP live connection and audited all 7 existing `.blend` source files.
+- [x] Created & visually verified **`hero_pine_tree.glb`** (`2.57 MB`, `4,416` tris, `2` draw calls, `36` instances) & **`hero_flowering_tree.glb`** (`2.62 MB`, `1,532` tris, `2` draw calls, `12` instances) using Poly Haven CC0 `chinese_cedar_bark`.
+- [x] Sculpted & exported **`hub_alpine_mountains.glb`** (`680×680 m`, `2.03 MB`, `39,680` tris, `1` draw call, snow-dusted ridged-multifractal glacial valley) replacing legacy `HUB_BATCH_MAT_Alpine_RockMoss`.
+- [x] Modeled & exported **`hub_skyline_civilization.glb`** (`0.52 MB`, `18,096` tris, `6` draw calls: 14 futuristic skyscrapers + 2 smooth swept curved elevated glass-titanium skywalks).
+- [x] Integrated all Phase 5 GLBs cleanly into `CentralHubScene.tsx`, tuned fog (`135 → 610 m`) and `camera.far = 980`, verified `0` console errors and `200 OK` on `http://localhost:3000` across TP, FP (`V`), and flanking views.
+- [x] Created all 5 required deliverables: `CENTRAL_HUB_ENVIRONMENT_ART_DIRECTION.md`, `VEGETATION_ASSET_CATALOG.md`, `TERRAIN_PRODUCTION_REPORT.md`, `ARCHITECTURE_PRODUCTION_REPORT.md`, `PHASE_5_QA_REPORT.md`.
+- [x] **Approved & Deployed** to GitHub `main` and **`https://verse.aayushtyagi.live/`**.

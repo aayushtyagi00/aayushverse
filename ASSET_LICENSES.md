@@ -51,6 +51,11 @@ All external assets below were sourced directly from [Poly Haven](https://polyha
 | `shrub_sorrel_01` | 1K glTF model | Rico Cilliers | https://polyhaven.com/a/shrub_sorrel_01 | CC0 1.0 |
 | `planter_box_01` | 1K glTF model | James Ray Cock | https://polyhaven.com/a/planter_box_01 | CC0 1.0 |
 | `hero_broadleaf_tree.glb` *(decimated `island_tree_02`)* | Blender 5.3.1 GLB (`43,522` tris) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/island_tree_02 | CC0 1.0 |
+| `chinese_cedar_bark` | 1K PBR JPG | Charlotte Baglioni | https://polyhaven.com/a/chinese_cedar_bark | CC0 1.0 |
+| `hero_pine_tree.glb` | Original Blender 5.3.1 GLB (`4,416` tris) | Project-owned + CC0 bark | `blender/source/phase5_trees.blend` | CC0 / Original |
+| `hero_flowering_tree.glb` | Original Blender 5.3.1 GLB (`1,532` tris) | Project-owned + CC0 bark | `blender/source/phase5_trees.blend` | CC0 / Original |
+| `hub_alpine_mountains.glb` | Original Blender 5.3.1 GLB (`39,680` tris) | Project-owned + CC0 `cliff_side` normal | `blender/source/phase5_mountains.blend` | CC0 / Original |
+| `hub_skyline_civilization.glb` | Original Blender 5.3.1 GLB (`18,096` tris) | Project-owned | `blender/source/phase5_skyline.blend` | Project-owned / Original |
 | `granite_tile` | 1K PBR JPG | Charlotte Baglioni | https://polyhaven.com/a/granite_tile | CC0 1.0 |
 | `brushed_concrete_03` | 1K PBR JPG | Amal Kumar | https://polyhaven.com/a/brushed_concrete_03 | CC0 1.0 |
 | `cliff_side` | 1K PBR JPG | James Ray Cock, Jenelle van Heerden, Dario Barresi | https://polyhaven.com/a/cliff_side | CC0 1.0 |

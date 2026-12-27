@@ -243,7 +243,8 @@ export function GlbModel({
               matName.includes('Teal_Glow') ||
               matName.includes('Gold_Light') ||
               matName.includes('D_TealGlow') ||
-              matName.includes('D_GoldLight')
+              matName.includes('D_GoldLight') ||
+              matName.includes('SK_TealGlow')
             ) {
               mat.toneMapped = false;
             }
