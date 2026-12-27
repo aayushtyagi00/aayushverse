@@ -50,6 +50,7 @@ All external assets below were sourced directly from [Poly Haven](https://polyha
 | `shrub_03` | 1K glTF model | Rico Cilliers | https://polyhaven.com/a/shrub_03 | CC0 1.0 |
 | `shrub_sorrel_01` | 1K glTF model | Rico Cilliers | https://polyhaven.com/a/shrub_sorrel_01 | CC0 1.0 |
 | `planter_box_01` | 1K glTF model | James Ray Cock | https://polyhaven.com/a/planter_box_01 | CC0 1.0 |
+| `hero_broadleaf_tree.glb` *(decimated `island_tree_02`)* | Blender 5.3.1 GLB (`43,522` tris) | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/island_tree_02 | CC0 1.0 |
 | `granite_tile` | 1K PBR JPG | Charlotte Baglioni | https://polyhaven.com/a/granite_tile | CC0 1.0 |
 | `brushed_concrete_03` | 1K PBR JPG | Amal Kumar | https://polyhaven.com/a/brushed_concrete_03 | CC0 1.0 |
 | `cliff_side` | 1K PBR JPG | James Ray Cock, Jenelle van Heerden, Dario Barresi | https://polyhaven.com/a/cliff_side | CC0 1.0 |

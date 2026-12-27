@@ -27,6 +27,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Blender backups
+# Blender backups & raw external source downloads
 *.blend1
 *.blend2
+blender/external/

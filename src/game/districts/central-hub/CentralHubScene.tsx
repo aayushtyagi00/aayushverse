@@ -33,6 +33,7 @@ const FERN_URL = '/assets/external/models/fern_02/fern_02_1k.gltf';
 const SHRUB_URL = '/assets/external/models/shrub_03/shrub_03_1k.gltf';
 const SORREL_URL = '/assets/external/models/shrub_sorrel_01/shrub_sorrel_01_1k.gltf';
 const PLANTER_URL = '/assets/external/models/planter_box_01/planter_box_01_1k.gltf';
+const HERO_TREE_URL = '/assets/external/models/hero_broadleaf_tree.glb';
 
 preloadGlb(HUB_V3_URL);
 preloadGlb(AERO_PAVILION_URL);
@@ -44,12 +45,20 @@ preloadExternalProp(FERN_URL);
 preloadExternalProp(SHRUB_URL);
 preloadExternalProp(SORREL_URL);
 preloadExternalProp(PLANTER_URL);
+preloadExternalProp(HERO_TREE_URL);
 
-// Hide legacy v3 Pavilion & Hero Stargate meshes replaced cleanly by Phase 3 modular GLBs
+// Hide legacy v3 Pavilion, Hero Stargate, and stylized old trees (replaced by Blender photoreal tree!)
 const REPLACED_V3_PREFIXES = [
   'SM_Pav_',
   'HERO_STARGATE_PORTAL',
   'SM_Gate_',
+  'HUB_BATCH_MAT_Bark_Realistic',
+  'HUB_BATCH_MAT_LeafSprig_Cutout',
+];
+
+const REPLACED_SLICE_PREFIXES = [
+  'LANDSCAPE_SL_Bark',
+  'LANDSCAPE_SL_LeafSprig_1K',
 ];
 
 // Real Poly Haven CC0 1K PBR Texture Upgrades mapped cleanly onto Central Hub materials
@@ -303,8 +312,54 @@ function CentralHubCc0Scenery({ lowQuality }: { lowQuality: boolean }) {
     [planters]
   );
 
+  const heroTrees = useMemo<PropInstance[]>(
+    () => [
+      // Left Esplanade & Riverbank Grove (clear of spawn & portals)
+      { pos: [-17.5, -0.05, 38], rotY: 0.4, scale: 1.1 },
+      { pos: [-26.5, -0.05, 22], rotY: 1.9, scale: 1.18 },
+      { pos: [-15.8, -0.05, 10], rotY: 2.7, scale: 0.95 },
+      { pos: [-34.5, 0.0, 22], rotY: 0.8, scale: 1.25 },
+      { pos: [-43.0, 0.0, 12], rotY: 2.1, scale: 1.3 },
+      { pos: [-33.0, -0.05, -22], rotY: 1.2, scale: 1.28 },
+      { pos: [-21.5, -0.05, -34], rotY: 2.9, scale: 1.18 },
+      { pos: [-38.5, -0.05, -40], rotY: 0.3, scale: 1.35 },
+      { pos: [-36.5, -0.05, 42], rotY: 1.5, scale: 1.2 },
+      // Right Esplanade & Pavilion Grove
+      { pos: [17.5, -0.05, 34], rotY: 1.1, scale: 1.08 },
+      { pos: [23.0, -0.05, 16], rotY: 2.4, scale: 1.14 },
+      { pos: [19.0, -0.05, 4], rotY: 0.6, scale: 1.02 },
+      { pos: [31.5, -0.05, 16], rotY: 1.8, scale: 1.24 },
+      { pos: [38.0, -0.05, -8], rotY: 2.9, scale: 1.3 },
+      { pos: [36.5, -0.05, -32], rotY: 0.9, scale: 1.32 },
+      { pos: [26.5, -0.05, -44], rotY: 2.2, scale: 1.22 },
+      { pos: [33.0, -0.05, 36], rotY: 0.2, scale: 1.2 },
+      { pos: [30.5, -0.05, 48], rotY: 1.6, scale: 1.16 },
+    ],
+    []
+  );
+
   return (
     <Suspense fallback={null}>
+      {/* Photoreal Poly Haven island_tree_02 (decimated 96% in Blender 5.3.1 -> 3 draw calls total!) */}
+      <InstancedExternalProp
+        url={HERO_TREE_URL}
+        meshName="Tree_Bark"
+        instances={heroTrees}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={HERO_TREE_URL}
+        meshName="Tree_Branches"
+        instances={heroTrees}
+        lowQuality={lowQuality}
+      />
+      <InstancedExternalProp
+        url={HERO_TREE_URL}
+        meshName="Tree_Leaves"
+        instances={heroTrees}
+        isFoliage
+        lowQuality={lowQuality}
+      />
       <InstancedExternalProp
         url={ROCK_FACE_URL}
         instances={cliffInstances}
@@ -633,13 +688,14 @@ export function CentralHubScene({ lowQuality }: { lowQuality: boolean }) {
         />
       </Suspense>
 
-      {/* Phase 3 Slice C: Botanical Riverfront Garden Slice */}
+      {/* Phase 3 Slice C: Botanical Riverfront Garden Slice (old stylized trees swapped for photoreal CC0!) */}
       <Suspense fallback={null}>
         <GlbModel
           url={LANDSCAPE_SLICE_URL}
           position={[-38.5, 0.25, 16.0]}
           rotation={[0, 0.32, 0]}
           lowQuality={lowQuality}
+          hidePrefixes={REPLACED_SLICE_PREFIXES}
           cc0Overrides={SLICE_CC0_OVERRIDES}
         />
       </Suspense>

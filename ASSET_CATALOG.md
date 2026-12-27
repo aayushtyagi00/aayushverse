@@ -37,6 +37,7 @@
 | `shrub_03` | Shrub 03 | https://polyhaven.com/a/shrub_03 | Rico Cilliers | CC0 1.0 | glTF 2.0 (1K) | 16,955 | `1.55 MB` | Organic landscaped shrubs replacing flat hedge primitives |
 | `shrub_sorrel_01` | Shrub Sorrel 01 | https://polyhaven.com/a/shrub_sorrel_01 | Rico Cilliers | CC0 1.0 | glTF 2.0 (1K) | 3,319 | `1.13 MB` | Lush grass/lawn edge groundcover tufts |
 | `planter_box_01` | Planter Box 01 | https://polyhaven.com/a/planter_box_01 | James Ray Cock | CC0 1.0 | glTF 2.0 (1K) | 8,094 | `2.23 MB` | Architectural esplanade & pavilion entry planter boxes |
+| `hero_broadleaf_tree` *(derived from `island_tree_02`)* | Island Tree 02 (Decimated in Blender 5.3.1) | https://polyhaven.com/a/island_tree_02 | Rob Tuytel, Rico Cilliers | CC0 1.0 | GLB (1K, 3 draw calls) | 1,072,212 → **`43,522`** | `8.28 MB` | 18 instanced photoreal broadleaf trees replacing all stylized Central Hub trees |
 
 *\*Polycount reflects Poly Haven catalog reference count; actual 1K exported `.gltf` triangle counts are audited locally via `node scripts/audit-glb.mjs` / glTF JSON inspection.*
 
@@ -60,7 +61,7 @@
 | `pine_tree_01` | Poly Haven | `17,427,094` polygons — far too dense for browser WebGL without offline Blender decimation + baking |
 | `fir_tree_01` | Poly Haven | `7,853,731` polygons — exceeds real-time browser triangle budget |
 | `tree_small_02` | Poly Haven | `4,652,585` polygons — exceeds real-time browser triangle budget |
-| `island_tree_01/02/03` | Poly Haven | `1.76M – 4.76M` polygons — reserved for future Blender decimated LOD baking |
+| `island_tree_01/03` | Poly Haven | `3.73M – 4.76M` polygons — deferred (`island_tree_02` was decimated 96% in Blender 5.3.1 into `hero_broadleaf_tree.glb`) |
 | Unverified Sketchfab / commercial rips | Sketchfab / Web | Excluded per strict licensing rule (zero editorial-only or unlicensed game assets) |
 | `modular_street_seating` | Poly Haven | `7.27 MB` (14 files) — deferred in favor of leaner `planter_box_01` (`2.23 MB`) for faster first-load on live web |
 
