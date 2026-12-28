@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Printer, FileDown } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
-import { SKILL_LABS } from '@/data/skills';
 import { VERIFIED_PROJECTS } from '@/data/projects';
 import { CERTIFICATIONS } from '@/data/certifications';
 import { EDUCATION_TIMELINE } from '@/data/education';
@@ -114,28 +113,32 @@ export default function ResumePage() {
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
             Technical Skills
           </h2>
-          <div className="mt-2 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
-            {SKILL_LABS.map((lab) => (
-              <div key={lab.id}>
-                <span className="font-semibold text-slate-900">{lab.buildingName}: </span>
-                <span className="text-slate-700">
-                  {lab.skills.map((s) => s.name).join(', ')}
-                </span>
-              </div>
-            ))}
+          <div className="mt-2 space-y-1 text-xs text-slate-700">
+            <p>
+              <span className="font-semibold text-slate-900">Languages: </span>
+              TypeScript, JavaScript, Python
+            </p>
+            <p>
+              <span className="font-semibold text-slate-900">Frontend and backend: </span>
+              React, Node.js, Tailwind CSS, Cloudflare Workers
+            </p>
+            <p>
+              <span className="font-semibold text-slate-900">Tools and platforms: </span>
+              Git, Vite, Supabase, Firebase Authentication, Firestore
+            </p>
           </div>
         </section>
 
         <section>
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
-            Education & Timeline
+            Education &amp; Timeline
           </h2>
           <div className="mt-2 space-y-2.5">
             {EDUCATION_TIMELINE.map((e) => (
               <div key={e.id} className="flex flex-wrap justify-between gap-1 text-xs">
                 <div>
-                  <span className="font-semibold text-slate-900">{e.title}</span> —{' '}
-                  <span className="text-slate-700">{e.institution}</span>
+                  <span className="font-semibold text-slate-900">{e.institution}</span> —{' '}
+                  <span className="text-slate-700">{e.title}</span>
                 </div>
                 <span className="text-slate-500">{e.period}</span>
               </div>
@@ -145,7 +148,7 @@ export default function ResumePage() {
 
         <section>
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
-            Certifications & Hackathons
+            Certifications &amp; Hackathons
           </h2>
           <ul className="mt-2 space-y-1 text-xs text-slate-700">
             {CERTIFICATIONS.map((c) => (
@@ -154,6 +157,12 @@ export default function ResumePage() {
                 {c.date})
               </li>
             ))}
+            <li>
+              <span className="font-semibold text-slate-900">
+                Ethics in the Age of Generative AI
+              </span>{' '}
+              — LinkedIn Learning (Oct&apos; 2026)
+            </li>
           </ul>
         </section>
       </article>

@@ -347,44 +347,49 @@ export function ModalPanels() {
       }
 
       case 'resume': {
+        const pdfUrl = resumeStatus?.pdfUrl || '/resume/Aayush_Tyagi_Resume.pdf';
         return (
           <div className="space-y-4">
-            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-aether-lime">
-              COMMUNICATION TOWER · RESUME
-            </p>
-            <h2 className="text-2xl font-bold text-white">Curriculum Vitae</h2>
-            {resumeStatus?.hasPdf && resumeStatus.pdfUrl ? (
-              <div className="space-y-3">
-                <p className="text-sm text-slate-300">
-                  Official PDF resume detected and ready to download.
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-aether-lime">
+                  COMMUNICATION HUB · OFFICIAL RESUME
                 </p>
+                <h2 className="mt-1 text-2xl font-bold text-white">Aayush Tyagi — Resume</h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <a
-                  href={resumeStatus.pdfUrl}
-                  download
-                  className="inline-flex items-center gap-2 rounded-lg bg-aether-lime px-5 py-2.5 text-sm font-bold text-slate-950 hover:bg-lime-300"
+                  href={pdfUrl}
+                  download="Aayush_Tyagi_Resume.pdf"
+                  className="inline-flex items-center gap-2 rounded-lg bg-aether-lime px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-lime-300"
                 >
-                  <FileText className="h-4 w-4" />
-                  Download Official PDF
+                  <FileText className="h-3.5 w-3.5" />
+                  Download PDF
                 </a>
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-xs font-semibold text-white transition hover:border-white/50"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open PDF
+                </a>
+                <Link
+                  href="/resume"
+                  className="inline-flex items-center gap-2 rounded-lg border border-aether-cyan/50 bg-aether-cyan/10 px-4 py-2 text-xs font-semibold text-aether-cyan transition hover:bg-aether-cyan/20"
+                >
+                  Interactive View
+                </Link>
               </div>
-            ) : (
-              <div className="rounded-xl border border-amber-400/35 bg-amber-400/10 p-4 text-xs leading-relaxed text-amber-100">
-                No uploaded PDF resume was found on V1 or V2 portfolios. Rather than serving a broken
-                link, you can view and print/save a clean, verified CV generated directly from
-                Aayush’s live portfolio data. (Drop an official PDF at{' '}
-                <code className="rounded bg-black/30 px-1">
-                  public/resume/Aayush_Tyagi_Resume.pdf
-                </code>{' '}
-                to enable direct PDF download automatically.)
-              </div>
-            )}
-            <Link
-              href="/resume"
-              className="inline-flex items-center gap-2 rounded-lg bg-aether-cyan px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-sky-300"
-            >
-              <FileText className="h-4 w-4" />
-              Open Printable Resume / Save PDF
-            </Link>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-white/15 bg-white">
+              <iframe
+                src={`${pdfUrl}#view=FitH`}
+                title="Aayush Tyagi Resume PDF"
+                className="h-[520px] w-full"
+              />
+            </div>
           </div>
         );
       }

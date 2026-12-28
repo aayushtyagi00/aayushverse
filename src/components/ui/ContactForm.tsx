@@ -4,11 +4,14 @@ import React, { useState } from 'react';
 import { Send, Copy, Check, Mail, AlertCircle, ExternalLink } from 'lucide-react';
 import { PROFILE } from '@/data/profile';
 
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xkoayjdn';
+
 export function ContactForm() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [gotcha, setGotcha] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [result, setResult] = useState<{
@@ -44,36 +47,56 @@ export function ContactForm() {
       return;
     }
 
+    const fallbackMailto = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+      subject.trim() || 'Hello from AAYUSHVERSE'
+    )}&body=${encodeURIComponent(`Hi Aayush,\n\n${message.trim()}\n\n— ${name.trim()} (${email.trim()})`)}`;
+
     setSubmitting(true);
     try {
-      const res = await fetch('/api/contact', {
+      const res = await fetch(FORMSPREE_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, subject, message }),
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim() || 'Inquiry from AAYUSHVERSE Communication Hub',
+          message: message.trim(),
+          _subject: `[AAYUSHVERSE] ${subject.trim() || `New message from ${name.trim()}`}`,
+          _gotcha: gotcha,
+          source: 'AAYUSHVERSE Communication Hub',
+        }),
       });
-      const data = await res.json();
-      if (res.ok && data.ok) {
-        setResult({ ok: true, message: data.message || 'Message delivered!' });
+
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setResult({
+          ok: true,
+          message: 'Transmission received! Your message was sent directly to Aayush via Formspree.',
+        });
         setName('');
         setEmail('');
         setSubject('');
         setMessage('');
+        setGotcha('');
       } else {
+        const errMsg =
+          Array.isArray(data.errors) && data.errors.length > 0
+            ? data.errors.map((err: { message?: string }) => err.message).filter(Boolean).join(' ')
+            : `Delivery failed (${res.status}). You can email ${PROFILE.email} directly.`;
         setResult({
           ok: false,
-          message:
-            data.error ||
-            `Delivery relay unavailable. Please email ${PROFILE.email} directly.`,
-          mailtoUrl: data.mailtoUrl,
+          message: errMsg,
+          mailtoUrl: fallbackMailto,
         });
       }
     } catch {
       setResult({
         ok: false,
-        message: `Network error contacting server. You can email ${PROFILE.email} directly.`,
-        mailtoUrl: `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-          subject || 'Hello from AAYUSHVERSE'
-        )}&body=${encodeURIComponent(message)}`,
+        message: `Network error reaching Formspree. You can email ${PROFILE.email} directly.`,
+        mailtoUrl: fallbackMailto,
       });
     } finally {
       setSubmitting(false);
@@ -99,7 +122,17 @@ export function ContactForm() {
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-3">
+      <form action={FORMSPREE_ENDPOINT} method="POST" onSubmit={handleSubmit} className="space-y-3">
+        <input
+          type="text"
+          name="_gotcha"
+          value={gotcha}
+          onChange={(e) => setGotcha(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          className="hidden"
+          aria-hidden="true"
+        />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-slate-400">
