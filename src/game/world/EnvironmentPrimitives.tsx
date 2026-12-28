@@ -189,6 +189,7 @@ export function InteractiveTerminal({
   onInteract: () => void;
   actionType?: 'terminal' | 'exhibit' | 'map' | 'demo';
 }) {
+  const groupRef = useRef<THREE.Group>(null);
   const beaconRef = useRef<THREE.Mesh>(null);
   const screenTex = useMemo(
     () => createSignTexture(label, subtitle, accentColor),
@@ -200,6 +201,8 @@ export function InteractiveTerminal({
     label,
     subtitle,
     position: [position[0], position[1] + 1.2, position[2]],
+    anchorRef: groupRef,
+    anchorOffsetY: 1.2,
     radius: 4.3,
     accentColor,
     actionType,
@@ -215,6 +218,7 @@ export function InteractiveTerminal({
 
   return (
     <group
+      ref={groupRef}
       position={position}
       rotation={[0, rotationY, 0]}
       onClick={(e) => {
@@ -288,6 +292,8 @@ function FragmentItem({
       label: `Collect ${title}`,
       subtitle: 'Digital Data Fragment',
       position,
+      anchorRef: ref,
+      anchorOffsetY: 0,
       radius: 3.3,
       accentColor,
       actionType: 'collectible',

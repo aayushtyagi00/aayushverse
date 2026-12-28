@@ -1,3 +1,5 @@
+import type * as THREE from 'three';
+
 export type DistrictId =
   | 'central-hub'
   | 'developer-city'
@@ -20,7 +22,7 @@ export type GamePhase =
 
 export type ProjectStatus = 'Completed' | 'Prototype' | 'In Progress' | 'Planned';
 
-export type ProjectTier = 'verified-v2' | 'legacy-v1';
+export type ProjectTier = 'verified-v2';
 
 export interface ProjectEntry {
   id: string;
@@ -123,6 +125,10 @@ export interface InteractableTarget {
   label: string;
   subtitle?: string;
   position: [number, number, number];
+  /** Optional live Three.js object whose world position overrides local `position` every frame. */
+  anchorRef?: { current: THREE.Object3D | null };
+  /** Offset added in world space after reading anchorRef.getWorldPosition(). */
+  anchorOffsetY?: number;
   radius?: number;
   accentColor?: string;
   actionType: 'portal' | 'terminal' | 'exhibit' | 'collectible' | 'map' | 'demo';

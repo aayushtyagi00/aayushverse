@@ -80,13 +80,8 @@ export function AiLabDemoView({
     const graph: Record<string, { role: string; links: string[]; color: string }> = {
       'Gemini API': {
         role: 'Multimodal reasoning, text extraction & planning',
-        links: ['Memory AI', 'ResQRoute', 'MindCraft AI'],
+        links: ['Memory AI', 'ResQRoute'],
         color: '#38bdf8',
-      },
-      'Claude API': {
-        role: 'Structured reasoning & multi-agent workflows',
-        links: ['Stock Council AI', 'LangChain'],
-        color: '#a78bfa',
       },
       'Memory AI': {
         role: 'Searchable second brain with grounded source citations',
@@ -98,30 +93,35 @@ export function AiLabDemoView({
         links: ['Gemini API', 'React'],
         color: '#22d3ee',
       },
-      LangChain: {
-        role: 'Prompt & tool orchestration ecosystem',
-        links: ['Claude API', 'Gemini API'],
-        color: '#f59e0b',
+      CampusBite: {
+        role: 'Scheduled food ordering & pickup platform for LPU',
+        links: ['Next.js', 'Supabase'],
+        color: '#d5f76a',
+      },
+      'Aurel Hotels': {
+        role: 'Hotel booking & staff operations across 12 cities',
+        links: ['React', 'Firebase'],
+        color: '#d4b072',
       },
       Supabase: {
         role: 'Postgres persistence & real-time storage',
-        links: ['Memory AI', 'Stock Council AI'],
+        links: ['Memory AI', 'CampusBite'],
         color: '#34d399',
+      },
+      Firebase: {
+        role: 'Auth & Firestore backing transactional hotel bookings',
+        links: ['Aurel Hotels'],
+        color: '#f59e0b',
+      },
+      'Next.js': {
+        role: 'Full-stack React framework powering CampusBite',
+        links: ['CampusBite', 'React'],
+        color: '#e2e8f0',
       },
       React: {
         role: 'Interactive UI layer powering web projects',
-        links: ['Memory AI', 'ResQRoute'],
+        links: ['Memory AI', 'ResQRoute', 'Aurel Hotels', 'Next.js'],
         color: '#60a5fa',
-      },
-      'Stock Council AI': {
-        role: 'V1 Archive multi-agent debate concept',
-        links: ['Claude API', 'Supabase'],
-        color: '#818cf8',
-      },
-      'MindCraft AI': {
-        role: 'V1 Archive multimodal study mapping concept',
-        links: ['Gemini API'],
-        color: '#22d3ee',
       },
     };
     const active = graph[activeNode];

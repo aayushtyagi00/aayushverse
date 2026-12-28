@@ -22,33 +22,31 @@ interface CharacterAvatarProps {
   previewMode?: boolean;
 }
 
-const CHAR_PALETTES: Record<
+const CHAR_VARIANTS: Record<
   CharacterId,
-  { suit: string; jacket: string; trim: string; accent: string; boot: string; skin: string }
+  { useNativePbr: boolean; helmet?: string; armor?: string; dark?: string; suit?: string; glow?: string }
 > = {
+  // Exact Blender-authored ORION VEX PBR textures (teal helmet, sage-silver armor, amber glow)
   engineer: {
-    suit: '#101B2A',   // Midnight Navy
-    jacket: '#263C50', // Steel Blue
-    trim: '#DDE5E8',   // Titanium Silver
-    accent: '#48D6CE', // Technology Teal
-    boot: '#0b121c',
-    skin: '#cfa17d',
+    useNativePbr: true,
   },
+  // Arctic Gold tactical livery
   explorer: {
-    suit: '#1a2733',
-    jacket: '#c8d2d6', // Titanium Silver expedition jacket
-    trim: '#F0B96A',   // Warm Gold hardware
-    accent: '#F0B96A',
-    boot: '#241c15',
-    skin: '#cfa17d',
+    useNativePbr: false,
+    helmet: '#c9d6d8',
+    armor: '#d8e0e2',
+    dark: '#2c3438',
+    suit: '#1c242b',
+    glow: '#ffb014',
   },
+  // Stealth Cyan Synth livery
   synth: {
-    suit: '#101B2A',
-    jacket: '#1b2b3d',
-    trim: '#9fb2c2',
-    accent: '#48D6CE',
-    boot: '#0a1019',
-    skin: '#b8c8d4',   // Synthetic chassis faceplate
+    useNativePbr: false,
+    helmet: '#1f2b38',
+    armor: '#486073',
+    dark: '#141c24',
+    suit: '#101822',
+    glow: '#48d6ce',
   },
 };
 
@@ -68,9 +66,9 @@ function RiggedHumanoid({
   const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
   const { actions } = useAnimations(animations, groupRef);
   const currentClipRef = useRef<string>('');
-  const palette = CHAR_PALETTES[character];
+  const variant = CHAR_VARIANTS[character];
 
-  // Apply locked palette tinting per cosmetic character class
+  // Preserve exact Blender ORION VEX PBR maps for default operative; tint cleanly for alternates
   useEffect(() => {
     cloned.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
@@ -81,37 +79,24 @@ function RiggedHumanoid({
           const orig = mesh.material as THREE.MeshStandardMaterial;
           const m = orig.clone();
           const n = orig.name || '';
-          if (n.includes('CHAR_Suit')) {
-            m.color.set(palette.suit);
-            m.roughness = 0.56;
-            m.metalness = 0.16;
-          } else if (n.includes('CHAR_Jacket')) {
-            m.color.set(palette.jacket);
-            m.roughness = character === 'synth' ? 0.28 : 0.44;
-            m.metalness = character === 'synth' ? 0.78 : 0.28;
-          } else if (n.includes('CHAR_Trim')) {
-            m.color.set(palette.trim);
-            m.roughness = 0.26;
-            m.metalness = 0.86;
-          } else if (n.includes('CHAR_Accent')) {
-            m.color.set(palette.accent);
-            m.emissive.set(palette.accent);
-            m.emissiveIntensity = 1.65;
+          if (n.includes('ORION_Glow')) {
+            const glowHex = variant.useNativePbr ? '#ff9d0d' : (variant.glow ?? '#ff9d0d');
+            m.color.set(glowHex);
+            m.emissive.set(glowHex);
+            m.emissiveIntensity = 2.1;
             m.toneMapped = false;
-          } else if (n.includes('CHAR_Boot')) {
-            m.color.set(palette.boot);
-            m.roughness = 0.42;
-            m.metalness = 0.35;
-          } else if (n.includes('CHAR_Skin')) {
-            m.color.set(palette.skin);
-            m.roughness = character === 'synth' ? 0.22 : 0.62;
-            m.metalness = character === 'synth' ? 0.82 : 0.04;
+          } else if (!variant.useNativePbr) {
+            if (n.includes('ORION_Helmet') && variant.helmet) m.color.set(variant.helmet);
+            else if (n.includes('ORION_Armor_Titanium') && variant.armor) m.color.set(variant.armor);
+            else if (n.includes('ORION_Armor_Dark') && variant.dark) m.color.set(variant.dark);
+            else if (n.includes('ORION_Undersuit') && variant.suit) m.color.set(variant.suit);
           }
+          m.needsUpdate = true;
           mesh.material = m;
         }
       }
     });
-  }, [cloned, character, palette]);
+  }, [cloned, character, variant]);
 
   // Smooth cross-fade animation state machine driven by real Rapier physics
   useEffect(() => {

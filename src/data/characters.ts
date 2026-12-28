@@ -13,33 +13,33 @@ export interface CharacterDef {
 export const CHARACTERS: CharacterDef[] = [
   {
     id: 'engineer',
-    name: 'THE ENGINEER',
-    role: 'Systems Architect',
+    name: 'ORION VEX',
+    role: 'Cybernetic Operative',
     description:
-      'Equipped with a technical developer jacket, telemetry backpack, and neural headset. Built for navigating complex software infrastructures.',
-    accentColor: '#38bdf8',
-    secondaryColor: '#1e293b',
-    gearSummary: ['Telemetry Backpack', 'Slate Tech Jacket', 'Optic Headset'],
+      'Cybernetically enhanced operative wearing a cerulean domed helmet, amber comms visor, layered titanium chestplate, heavy pauldrons, and dorsal relay pack.',
+    accentColor: '#f5b318',
+    secondaryColor: '#1a2f38',
+    gearSummary: ['Teal Visor Helmet', 'Titanium Armor', 'Relay Backpack'],
   },
   {
     id: 'explorer',
-    name: 'THE EXPLORER',
-    role: 'Frontier Scout',
+    name: 'ORION · ARCTIC',
+    role: 'Frontier Variant',
     description:
-      'Outfitted in a layered expedition parka, utility rig, and beacon lantern pack. Ready to traverse every island in the frontier.',
+      'Expedition-grade silver-white armored shell with warm amber optics and utility rig. Cosmetic armor variant of the Orion Vex frame.',
     accentColor: '#d5f76a',
     secondaryColor: '#25332b',
-    gearSummary: ['Expedition Parka', 'Beacon Rig', 'Utility Belt'],
+    gearSummary: ['Arctic Shell', 'Amber Optics', 'Utility Rig'],
   },
   {
     id: 'synth',
-    name: 'THE SYNTH',
-    role: 'Autonomous Frame',
+    name: 'ORION · STEALTH',
+    role: 'Autonomous Variant',
     description:
-      'Precision-crafted titanium chassis with luminous articulated joints and a dorsal stabilizer fin. Cosmetic shell inspired by AI systems.',
-    accentColor: '#a78bfa',
-    secondaryColor: '#23283d',
-    gearSummary: ['Titanium Chassis', 'Optic Visor', 'Dorsal Fin'],
+      'Darkened midnight-slate titanium chassis with cyan luminous optics and dorsal stabilizer antenna. Cosmetic armor variant of the Orion Vex frame.',
+    accentColor: '#48d6ce',
+    secondaryColor: '#182430',
+    gearSummary: ['Stealth Chassis', 'Cyan Optics', 'Comms Antenna'],
   },
 ];
 

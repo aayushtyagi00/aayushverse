@@ -81,7 +81,7 @@ export const DISTRICTS: Record<DistrictId, DistrictMeta> = {
     shortName: 'Project HQ',
     subtitle: 'Exhibition Campus',
     description:
-      'Data-driven architectural exhibition featuring verified V2 projects (Memory AI, ResQRoute, Aurel Hotels, CampusBite) plus a Legacy V1 Archive wing.',
+      'Data-driven architectural exhibition showcasing the four selected projects from new.aayushtyagi.live: Memory AI, ResQRoute, Aurel Hotels, and CampusBite.',
     accentColor: '#F0B96A',
     secondaryColor: '#48D6CE',
     skyTop: '#101B2A',

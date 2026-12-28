@@ -28,6 +28,7 @@ export function PortalGate({
   rotationY = 0,
   accentColor,
 }: PortalGateProps) {
+  const groupRef = useRef<THREE.Group>(null);
   const ringRef = useRef<THREE.Mesh>(null);
   const innerRef = useRef<THREE.Mesh>(null);
   const travelToDistrict = useGameStore((s) => s.travelToDistrict);
@@ -42,6 +43,8 @@ export function PortalGate({
     label: `Enter ${title}`,
     subtitle,
     position: [position[0], position[1] + 1.5, position[2]],
+    anchorRef: groupRef,
+    anchorOffsetY: 1.5,
     radius: 5.0,
     accentColor,
     actionType: 'portal',
@@ -60,7 +63,7 @@ export function PortalGate({
   });
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]}>
+    <group ref={groupRef} position={position} rotation={[0, rotationY, 0]}>
       {/* Solid side pillar colliders only — archway center stays walkable */}
       <RigidBody type="fixed" colliders={false}>
         <CuboidCollider args={[0.55, 3.3, 0.7]} position={[-2.95, 3.3, 0]} />

@@ -126,12 +126,12 @@ function CharacterSelectStudio() {
 
   return (
     <group position={[0, 0, 0]}>
-      <ProceduralWorldIBL intensity={0.72} />
-      <SkyDome topColor="#101B2A" horizonColor="#263C50" />
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[5, 8, 6]} intensity={2.4} color="#fff2dc" castShadow />
-      <pointLight position={[-4, 3, 3]} intensity={10} color={meta.accentColor} distance={14} />
-      <pointLight position={[4, 2, -3]} intensity={6} color="#F0B96A" distance={14} />
+      <ProceduralWorldIBL intensity={0.92} />
+      <SkyDome topColor="#08151d" horizonColor="#173842" />
+      <ambientLight intensity={0.72} />
+      <directionalLight position={[4.5, 7, 6]} intensity={2.6} color="#f5fbff" castShadow />
+      <pointLight position={[-3.8, 3, 2.5]} intensity={12} color="#34d3d3" distance={14} />
+      <pointLight position={[3.8, 2.2, -2.5]} intensity={8} color={meta.accentColor} distance={14} />
 
       <mesh position={[0, -0.18, 0]} receiveShadow>
         <cylinderGeometry args={[2.1, 2.45, 0.36, 48]} />

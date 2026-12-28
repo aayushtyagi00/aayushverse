@@ -152,11 +152,6 @@ export function ModalPanels() {
                 <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-slate-300">
                   {proj.status}
                 </span>
-                {proj.tier === 'legacy-v1' && (
-                  <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-2.5 py-0.5 font-mono text-[10px] text-amber-200">
-                    Legacy V1 Archive
-                  </span>
-                )}
               </div>
               <h2 className="mt-1 text-2xl font-bold text-white">{proj.title}</h2>
               <p className="text-sm text-slate-300">{proj.subtitle}</p>

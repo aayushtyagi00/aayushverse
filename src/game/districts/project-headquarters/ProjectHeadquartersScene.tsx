@@ -3,7 +3,7 @@
 import React, { Suspense, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
-import { LEGACY_V1_PROJECTS, VERIFIED_PROJECTS } from '@/data/projects';
+import { VERIFIED_PROJECTS } from '@/data/projects';
 import type { ProjectEntry } from '@/types/game';
 import { useGameStore } from '@/stores/gameStore';
 import { GlbModel, preloadGlb } from '@/game/world/AssetLoader';
@@ -162,12 +162,12 @@ function ProjectPavilion({
         decay={2}
       />
 
-      {/* Interactive Inspection Terminal */}
+      {/* Interactive Inspection Terminal — anchored strictly to this pavilion's true world position */}
       <InteractiveTerminal
         id={`project-term-${project.id}`}
         label={project.title}
         subtitle={`${project.status} · ${project.category}`}
-        position={[0, 0, 3.3]}
+        position={[0, 0, 3.85]}
         rotationY={0}
         accentColor={project.accentColor}
         onInteract={openProject}
@@ -178,14 +178,12 @@ function ProjectPavilion({
 }
 
 export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }) {
-  const setActivePanel = useGameStore((s) => s.setActivePanel);
-  const recordProjectInspect = useGameStore((s) => s.recordProjectInspect);
-  const archiveSignTex = useMemo(
-    () => createSignTexture('LEGACY V1 ARCHIVE', 'RECOVERED CONCEPTS · VERIFY LINKS', '#F0B96A', '#101B2A'),
+  const showcaseSignTex = useMemo(
+    () => createSignTexture('SELECTED WORK · 2026', 'NEW.AAYUSHTYAGI.LIVE · 04 PROJECTS', '#48D6CE', '#101B2A'),
     []
   );
 
-  // Compute flanking exhibition slots clear of the grand central Titanium arched canopies (±11.8)
+  // Compute flanking exhibition slots aligned directly over the Blender V2 plinth pads (±16.5, Z = -9.0 & 6.5)
   const pavilionSlots = useMemo(() => {
     return VERIFIED_PROJECTS.map((project, idx) => {
       const col = idx % 2 === 0 ? -16.5 : 16.5;
@@ -211,7 +209,7 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
       <RigidBody type="fixed" colliders={false}>
         {/* Main walkable campus deck matching project_hq_campus.glb */}
         <CuboidCollider args={[32, 1.0, 33]} position={[0, -1.0, 0]} />
-        {/* North Legacy V1 Archive Hall collider */}
+        {/* North Flagship Showcase Wall collider */}
         <CuboidCollider args={[11.2, 3.5, 3.3]} position={[0, 3.5, -26.2]} />
         {/* Safety perimeter walls */}
         <CuboidCollider args={[0.8, 8, 33]} position={[-31.5, 4, 0]} />
@@ -219,12 +217,12 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
         <CuboidCollider args={[32, 8, 0.8]} position={[0, 4, -32.2]} />
       </RigidBody>
 
-      {/* Blender 1K-PBR Project HQ Campus (7 draw calls, Titanium boulevard, arched canopies, North Archive Hall) */}
+      {/* Blender 1K-PBR Project HQ Campus (walkways + guide trims + 4 V2 pavilion pads) */}
       <Suspense fallback={null}>
         <GlbModel url={PROJECT_HQ_GLB} lowQuality={lowQuality} />
       </Suspense>
 
-      {/* Data-Driven Verified V2 Project Pavilions */}
+      {/* Data-Driven V2 Project Pavilions (strictly from new.aayushtyagi.live) */}
       {pavilionSlots.map(({ project, position, facing }) => (
         <ProjectPavilion
           key={project.id}
@@ -234,32 +232,25 @@ export function ProjectHeadquartersScene({ lowQuality }: { lowQuality: boolean }
         />
       ))}
 
-      {/* Legacy V1 Archive Sign & Terminals anchored to Blender North Archive Hall */}
+      {/* North Flagship Wall Sign & Portfolio Link Terminal (Zero Legacy V1 projects) */}
       <group position={[0, 0, -22.65]}>
         <mesh position={[0, 4.9, 0]}>
-          <planeGeometry args={[9.4, 2.3]} />
-          <meshBasicMaterial map={archiveSignTex} />
+          <planeGeometry args={[9.8, 2.3]} />
+          <meshBasicMaterial map={showcaseSignTex} />
         </mesh>
 
-        {LEGACY_V1_PROJECTS.map((proj, i) => {
-          const x = -7.2 + i * 4.8;
-          return (
-            <InteractiveTerminal
-              key={proj.id}
-              id={`legacy-term-${proj.id}`}
-              label={proj.title}
-              subtitle="V1 Archive · Verify Link"
-              position={[x, 0, 1.8]}
-              rotationY={0}
-              accentColor={proj.accentColor}
-              actionType="exhibit"
-              onInteract={() => {
-                recordProjectInspect(proj.id);
-                setActivePanel({ type: 'project', projectId: proj.id });
-              }}
-            />
-          );
-        })}
+        <InteractiveTerminal
+          id="hq-portfolio-link-term"
+          label="Live Portfolio"
+          subtitle="new.aayushtyagi.live"
+          position={[0, 0, 2.1]}
+          rotationY={0}
+          accentColor="#48D6CE"
+          actionType="terminal"
+          onInteract={() => {
+            window.open('https://new.aayushtyagi.live/', '_blank', 'noopener,noreferrer');
+          }}
+        />
       </group>
 
       {/* Walkway lamps flanking Titanium boulevard */}

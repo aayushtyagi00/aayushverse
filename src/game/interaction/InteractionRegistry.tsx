@@ -2,8 +2,11 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
 import type { InteractableTarget } from '@/types/game';
 import { useGameStore } from '@/stores/gameStore';
+
+const _worldPos = new THREE.Vector3();
 
 interface RegistryContextValue {
   register: (target: InteractableTarget) => void;
@@ -40,9 +43,18 @@ export function InteractionRegistryProvider({ children }: { children: React.Reac
     let bestDist = Infinity;
 
     targetsRef.current.forEach((target) => {
-      const dx = px - target.position[0];
-      const dy = py - target.position[1];
-      const dz = pz - target.position[2];
+      let tx = target.position[0];
+      let ty = target.position[1];
+      let tz = target.position[2];
+      if (target.anchorRef?.current) {
+        target.anchorRef.current.getWorldPosition(_worldPos);
+        tx = _worldPos.x;
+        ty = _worldPos.y + (target.anchorOffsetY ?? 1.2);
+        tz = _worldPos.z;
+      }
+      const dx = px - tx;
+      const dy = py - ty;
+      const dz = pz - tz;
       const dist = Math.sqrt(dx * dx + dy * dy * 0.35 + dz * dz);
       const radius = target.radius ?? 4.2;
       if (dist <= radius && dist < bestDist) {
@@ -97,6 +109,8 @@ export function useInteractable(target: InteractableTarget, enabled = true) {
     target.id,
     target.label,
     target.subtitle,
+    target.anchorRef,
+    target.anchorOffsetY,
     target.radius,
     target.accentColor,
     target.actionType,
